@@ -78,13 +78,19 @@ function MenuBar:New()
     f:SetClampedToScreen(true)
     f:LoadButtons()
     f:Layout()
+    if not self.microHooked and UpdateMicroButtons then
+        self.microHooked = true
+        hooksecurefunc('UpdateMicroButtons', function()
+            f:Layout()
+        end)
+    end
     return f
 end
 
 function MenuBar:GetDefaults()
     return {
         point = 'BOTTOMRIGHT',
-        x = -244,
+        x = 0,
         y = 0,
     }
 end
@@ -152,7 +158,7 @@ end
 
 local protectedMethods = {
     'SetNumButtons', 'SetColumns', 'SetSpacing', 'SetPadding',
-    'SetScale', 'SetShowStates',
+    'SetFrameScale', 'SetShowStates',
     'SetPage', 'UpdateStateDriver', 'RefreshActions', 'UpdateGrid',
     'AddButton', 'RemoveButton', 'Layout'
 }

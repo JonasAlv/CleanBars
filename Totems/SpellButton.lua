@@ -100,7 +100,10 @@ function SpellButton:OnEnter()
         else
             GameTooltip:SetOwner(self, 'ANCHOR_RIGHT')
         end
-        GameTooltip:SetHyperlink(GetSpellLink(spell))
+        local link = GetSpellLink(spell)
+        if link then
+            GameTooltip:SetHyperlink(link)
+        end
     end
     LibStub('LibKeyBound-1.0'):Set(self)
 end
@@ -172,9 +175,13 @@ function SpellButton:UpdateCooldown()
     local spellName, spellID = self:GetSpell()
     local cooldown = _G[self:GetName() .. 'Cooldown']
 
-    if spellID and IsSpellKnown(spellID) then
-        local start, duration, enable = GetSpellCooldown(spellID)
-        CooldownFrame_SetTimer(cooldown, start, duration, enable)
+    if spellName and spellID and IsSpellKnown(spellID) then
+        local start, duration, enable = GetSpellCooldown(spellName)
+        if start and duration then
+            CooldownFrame_SetTimer(cooldown, start, duration, enable)
+        else
+            CooldownFrame_SetTimer(cooldown, 0, 0, 0)
+        end
     else
         CooldownFrame_SetTimer(cooldown, 0, 0, 0)
     end
@@ -191,7 +198,7 @@ function SpellButton:UpdateColor()
         local isUsable, notEnoughMana = IsUsableSpell(spell)
 
         if isUsable then
-            if SpellHasRange(spell) and IsSpellInRange(spell) == 0 then
+            if SpellHasRange(spell) and IsSpellInRange(spell, 'target') == 0 then
                 icon:SetVertexColor(0.8, 0.1, 0.1)
                 normalTexture:SetVertexColor(0.8, 0.1, 0.1)
             else

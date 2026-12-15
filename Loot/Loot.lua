@@ -1,5 +1,6 @@
-﻿local MODULE = CleanBars:NewModule('loot')
-local C = ConfigLocale 
+﻿local _, ns = ...
+local MODULE = CleanBars:NewModule('loot')
+local C = ns.ConfigLocale 
 local LootFrameClass
 
 function MODULE:Load()
@@ -26,7 +27,9 @@ end
 
 function LootFrameClass:GetDefaults()
     return {
-        point = 'LEFT',
+        point = 'RIGHT',
+        x = -220,
+        y = -20,
         numButtons = NUM_GROUP_LOOT_FRAMES,
         columns = 1,
         spacing = 2

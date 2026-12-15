@@ -66,7 +66,11 @@ function PetButton:OnEnter()
     KeyBound:Set(self)
 end
 
-hooksecurefunc('PetActionButton_SetHotkeys', PetButton.UpdateHotkey)
+hooksecurefunc('PetActionButton_SetHotkeys', function(self)
+    if self.UpdateHotkey then
+        self:UpdateHotkey()
+    end
+end)
 
 local PetBar = CleanBars:CreateClass('Frame', CleanBars.Frame)
 CleanBars.PetBar  = PetBar
@@ -84,9 +88,10 @@ end
 
 function PetBar:GetDefaults()
     return {
-        point = 'CENTER',
-        x = 0,
-        y = -32,
+        point = 'BOTTOM',
+        x = 100,
+        y = 144,
+        anchor = '3TR',
         spacing = 6
     }
 end
@@ -115,7 +120,8 @@ end
 
 function PetBar:KEYBOUND_ENABLED()
     if not InCombatLockdown() then
-        self.header:SetAttribute('state-visibility', 'display')
+        UnregisterStateDriver(self.header, 'display')
+        self.header:Show()
     end
 
     for _,button in pairs(self.buttons) do

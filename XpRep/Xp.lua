@@ -1,8 +1,9 @@
+local _, ns = ...
 local XP_FORMAT = '%s / %s [%s%%]'
 local REST_FORMAT = '%s / %s (+%s) [%s%%]'
 local REP_FORMAT = '%s:  %s / %s (%s)'
-local L = XPLocale
-local C = ConfigLocale
+local L = ns.XPLocale
+local C = ns.ConfigLocale
 local _G = getfenv(0)
 local max = math.max
 
@@ -47,10 +48,11 @@ end
 function xpBar:GetDefaults()
     return {
         alwaysShowText = true,
-        point = 'TOP',
-        width = 0.75,
+        point = 'BOTTOM',
+        anchor = '1BC',
+        width = 0.35,
         height = 14,
-        y = -32,
+        y = 2,
         x = 0,
         texture = 'blizzard'
     }
@@ -219,6 +221,7 @@ end
 
 function xpBar:UpdateReputation()
     local name, reaction, min, max, value = GetWatchedFactionInfo()
+    if not name then return end
     max = max - min
     value = value - min
     local color = FACTION_BAR_COLORS[reaction]
@@ -302,7 +305,7 @@ local function CreateHeightSlider(p)
 end
 
 local function AddLayoutPanel(menu)
-    local p = menu:NewPanel(ConfigLocale.Layout)
+    local p = menu:NewPanel(ns.ConfigLocale.Layout)
     p:NewOpacitySlider()
     p:NewFadeSlider()
     p:NewScaleSlider()
@@ -326,7 +329,7 @@ end
 local function TextureButton_OnMouseWheel(self, direction)
     local scrollBar = _G[self:GetParent().scroll:GetName() .. 'ScrollBar']
     scrollBar:SetValue(scrollBar:GetValue() - direction * (scrollBar:GetHeight()/2))
-    parent:UpdateList()
+    self:GetParent():UpdateList()
 end
 
 local function TextureButton_Create(name, parent)
@@ -350,9 +353,10 @@ local function Panel_UpdateList(self)
     local textures = LibStub('LibSharedMedia-3.0'):List('statusbar')
     local currentTexture = MODULE.frame.sets.texture
     local scroll = self.scroll
+    local offsetVal = FauxScrollFrame_GetOffset(scroll)
     FauxScrollFrame_Update(scroll, #textures, #self.buttons, height + offset)
     for i,button in pairs(self.buttons) do
-        local index = i + scroll.offset
+        local index = i + offsetVal
         if index <= #textures then
             button:SetText(textures[index])
             button.bg:SetTexture(SML:Fetch('statusbar', textures[index]))

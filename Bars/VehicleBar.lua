@@ -1,7 +1,8 @@
-﻿local VehicleBar = CleanBars:CreateClass('Frame', CleanBars.Frame)
+﻿local _, ns = ...
+local VehicleBar = CleanBars:CreateClass('Frame', CleanBars.Frame)
 CleanBars.VehicleBar  = VehicleBar
 
-local L = Locale
+local L = ns.Locale
 local InCombatLockdown = InCombatLockdown
 local unpack = unpack
 local _G = getfenv(0)
@@ -15,17 +16,16 @@ function VehicleBar:New()
     f:Layout()
     f:SetScript('OnEvent', f.OnEvent)
     f:RegisterEvent('UNIT_ENTERED_VEHICLE')
-    f:RegisterEvent('UNIT_ENTERING_VEHICLE')
+    f:RegisterEvent('UNIT_EXITED_VEHICLE')
     f:RegisterEvent('PLAYER_REGEN_ENABLED')
+    f:UpdateButtonVisibility()
 
     return f
 end
 
 function VehicleBar:OnEvent(event, arg1)
-    if event == 'UNIT_ENTERED_VEHICLE' or event == 'PLAYER_REGEN_ENABLED' then
-        if arg1 == 'player' or event == 'PLAYER_REGEN_ENABLED' then
-            self:UpdateButtonVisibility()
-        end
+    if event == 'PLAYER_REGEN_ENABLED' or arg1 == 'player' then
+        self:UpdateButtonVisibility()
     end
 end
 
@@ -135,9 +135,10 @@ end
 
 function VehicleBar:GetDefaults()
     return {
-        point = 'CENTER',
-        x = -244,
-        y = 0,
+        point = 'BOTTOM',
+        x = -280,
+        y = 18,
+        anchor = '1LB',
         numButtons = #buttons
     }
 end

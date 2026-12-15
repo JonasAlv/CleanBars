@@ -1,7 +1,8 @@
+local _, ns = ...
 local Drag = CleanBars:CreateClass('Button')
 CleanBars.DragFrame = Drag
 
-local L = Locale
+local L = ns.Locale
 local ceil = math.ceil
 local min = math.min
 local max = math.max
@@ -92,8 +93,9 @@ function Drag:StopMoving()
 end
 
 function Drag:OnMouseWheel(arg1)
-    local newAlpha = min(max(self.owner:GetAlpha() + (arg1 * 0.1), 0), 1)
-    if newAlpha ~= self.owner:GetAlpha() then
+    local currentAlpha = self.owner:GetFrameAlpha()
+    local newAlpha = min(max(currentAlpha + (arg1 * 0.1), 0), 1)
+    if newAlpha ~= currentAlpha then
         self.owner:SetFrameAlpha(newAlpha)
         self:OnEnter()
     end

@@ -1,13 +1,17 @@
-﻿local TotemBar = CleanBars:CreateClass('Frame', CleanBars.Frame)
+﻿local _, ns = ...
+local TotemBar = CleanBars:CreateClass('Frame', CleanBars.Frame)
 CleanBars.TotemBar = TotemBar
 
 local MAX_TOTEMS = MAX_TOTEMS or 4 
-local RECALL_SPELL = (TOTEM_MULTI_CAST_RECALL_SPELLS and TOTEM_MULTI_CAST_RECALL_SPELLS[1]) or 66842
+local RECALL_SPELL = (TOTEM_MULTI_CAST_RECALL_SPELLS and TOTEM_MULTI_CAST_RECALL_SPELLS[1]) or 36936
 local START_ACTION_ID = 132 
-local SUMMON_SPELLS = TOTEM_MULTI_CAST_SUMMON_SPELLS or {66843, 66844, 16588}
+local SUMMON_SPELLS = TOTEM_MULTI_CAST_SUMMON_SPELLS or {66842, 66843, 66844}
 local InCombatLockdown = InCombatLockdown
 
 function TotemBar:Initialize()
+    if select(2, UnitClass('player')) ~= 'SHAMAN' then
+        return
+    end
     if not self.eventFrame then
         self.eventFrame = CreateFrame('Frame')
         self.eventFrame:RegisterEvent('UPDATE_MULTI_CAST_ACTIONBAR')
@@ -66,8 +70,12 @@ function TotemBar:New(id, spell)
 end
 
 function TotemBar:GetDefaults()
+    local totemIndex = tonumber(tostring(self.id):match('(%d+)$')) or 1
     return {
-        point = 'CENTER',
+        point = 'BOTTOM',
+        x = -180,
+        y = 144 + 38 * (totemIndex - 1),
+        anchor = totemIndex == 1 and '3TL' or nil,
         spacing = 2,
         showRecall = true,
         showTotems = true
@@ -186,7 +194,7 @@ function TotemBar:CreateActionButton(actionID)
 end
 
 function TotemBar:AddLayoutPanel(menu)
-    local L = ConfigLocale
+    local L = ns.ConfigLocale
     local panel = menu:AddLayoutPanel()
 
     local showRecall = panel:NewCheckButton('ShowTotemRecall', L.ShowTotemRecall)

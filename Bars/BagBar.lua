@@ -1,4 +1,5 @@
-﻿local BUTTON_BORDER_SCALE = 64/37
+﻿local _, ns = ...
+local BUTTON_BORDER_SCALE = 64/37
 local _G = getfenv(0)
 local ButtonFacade = LibStub('LibButtonFacade', true)
 local InCombatLockdown = InCombatLockdown
@@ -43,7 +44,7 @@ do
 
             local color = HIGHLIGHT_FONT_COLOR
             GameTooltip:SetText(KEYRING, color.r, color.g, color.b)
-            GameTooltip:AddLine()
+            GameTooltip:Show()
         end)
 
         b:SetScript('OnLeave', function()
@@ -83,6 +84,9 @@ end
 function BagBar:GetDefaults()
     return {
         point = 'BOTTOMRIGHT',
+        x = 0,
+        y = 40,
+        anchor = 'menuTR',
         spacing = 2,
     }
 end
@@ -165,7 +169,7 @@ end
 function BagBar:CreateMenu()
     local menu = CleanBars:NewMenu(self.id)
     local panel = menu:AddLayoutPanel()
-    local L = ConfigLocale
+    local L = ns.ConfigLocale
     
     local oneBag = panel:NewCheckButton(L.OneBag)
     oneBag:SetScript('OnShow', function() 

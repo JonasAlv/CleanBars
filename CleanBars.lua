@@ -1,5 +1,6 @@
+local _, ns = ...
 CleanBars = LibStub('AceAddon-3.0'):NewAddon('CleanBars', 'AceEvent-3.0', 'AceConsole-3.0')
-local L = Locale
+local L = ns.Locale
 local CURRENT_VERSION = GetAddOnMetadata('CleanBars', 'Version')
 
 function CleanBars:OnInitialize()
@@ -51,6 +52,10 @@ function CleanBars:OnEnable()
         if kb and kb:IsShown() then
             kb:Deactivate()
             self:Print("Binding mode auto-closed due to combat lockdown.")
+        end
+
+        if CleanBars.activeMenu and CleanBars.activeMenu:IsShown() then
+            CleanBars.activeMenu:Hide()
         end
     end)
 end
@@ -110,6 +115,7 @@ function CleanBars:GetDefaults()
             showBindingText = true,
             showTooltips = true,
             showMinimap = true,
+            minimapPos = 200,
             ab = {
                 count = 10,
                 showgrid = true,
@@ -124,7 +130,11 @@ function CleanBars:GetDefaults()
 end
 
 function CleanBars:UpdateSettings(major, minor, bugfix)
-    if major == '1' and minor <= '12' then
+    major = tonumber(major)
+    minor = tonumber(minor)
+    if not major or not minor then return end
+
+    if major == 1 and minor <= 12 then
         for profile,sets in pairs(self.db.sv.profiles) do
             local frames = sets.frames
             if frames then
@@ -138,7 +148,7 @@ function CleanBars:UpdateSettings(major, minor, bugfix)
         end
     end
     
-    if major == '1' and minor <= '14' then
+    if major == 1 and minor <= 14 then
         for profile,sets in pairs(self.db.sv.profiles) do
             local frames = sets.frames
             if frames then
@@ -189,6 +199,10 @@ function CleanBars:Load()
         end
     end
     
+    if not InCombatLockdown() then
+        SetCVar("alwaysShowActionBars", self:ShowGrid() and 1 or 0)
+    end
+
     self.Frame:ForAll('Reanchor')
     self:UpdateMinimapButton()
 end
@@ -295,7 +309,7 @@ StaticPopupDialogs['CLEANBARS_RELOAD_UI'] = {
 
 function CleanBars:SaveProfile(name)
     local toCopy = self.db:GetCurrentProfile()
-    if name and name ~= toCopy then
+    if name and name ~= '' and name ~= toCopy then
         self:Unload()
         self.db:SetProfile(name)
         self.db:CopyProfile(toCopy)
@@ -328,7 +342,7 @@ function CleanBars:DeleteProfile(name)
 end
 
 function CleanBars:CopyProfile(name)
-    if name and name ~= self.db:GetCurrentProfile() then
+    if name and name ~= '' and name ~= self.db:GetCurrentProfile() then
         self:Unload()
         self.db:CopyProfile(name)
         self.isNewProfile = nil
@@ -358,6 +372,7 @@ function CleanBars:ListProfiles()
 end
 
 function CleanBars:MatchProfile(name)
+    if not name or name == '' then return nil end
     local name = name:lower()
     local nameRealm = name .. ' - ' .. GetRealmName():lower()
     local match
@@ -409,6 +424,7 @@ function CleanBars:ShowOptions()
         self:Print("Can't change settings in combat.")
         return true
     end
+    InterfaceOptionsFrame_OpenToCategory(self.Options)
     InterfaceOptionsFrame_OpenToCategory(self.Options)
     return true
 end
@@ -538,12 +554,12 @@ local function CreateConfigHelperDialog()
     header:SetWidth(326); header:SetHeight(64)
     header:SetPoint('TOP', 0, 12)
 
-    local title = f:CreateFontString('ARTWORK')
+    local title = f:CreateFontString(nil, 'ARTWORK')
     title:SetFontObject('GameFontNormal')
     title:SetPoint('TOP', header, 'TOP', 0, -14)
     title:SetText(L.ConfigMode)
 
-    local desc = f:CreateFontString('ARTWORK')
+    local desc = f:CreateFontString(nil, 'ARTWORK')
     desc:SetFontObject('GameFontHighlight')
     desc:SetJustifyV('TOP')
     desc:SetJustifyH('LEFT')
@@ -606,6 +622,7 @@ end
 
 function CleanBars:ScaleFrames(...)
     local numArgs = select('#', ...)
+    if numArgs < 2 then return end
     local scale = tonumber(select(numArgs, ...))
     if scale and scale > 0 and scale <= 10 then
         for i = 1, numArgs - 1 do self.Frame:ForFrame(select(i, ...), 'SetFrameScale', scale) end
@@ -614,6 +631,7 @@ end
 
 function CleanBars:SetOpacityForFrames(...)
     local numArgs = select('#', ...)
+    if numArgs < 2 then return end
     local alpha = tonumber(select(numArgs, ...))
     if alpha and alpha >= 0 and alpha <= 1 then
         for i = 1, numArgs - 1 do self.Frame:ForFrame(select(i, ...), 'SetFrameAlpha', alpha) end
@@ -622,6 +640,7 @@ end
 
 function CleanBars:SetFadeForFrames(...)
     local numArgs = select('#', ...)
+    if numArgs < 2 then return end
     local alpha = tonumber(select(numArgs, ...))
     if alpha and alpha >= 0 and alpha <= 1 then
         for i = 1, numArgs - 1 do self.Frame:ForFrame(select(i, ...), 'SetFadeMultiplier', alpha) end
@@ -630,6 +649,7 @@ end
 
 function CleanBars:SetColumnsForFrames(...)
     local numArgs = select('#', ...)
+    if numArgs < 2 then return end
     local cols = tonumber(select(numArgs, ...))
     if cols then
         for i = 1, numArgs - 1 do self.Frame:ForFrame(select(i, ...), 'SetColumns', cols) end
@@ -638,6 +658,7 @@ end
 
 function CleanBars:SetSpacingForFrame(...)
     local numArgs = select('#', ...)
+    if numArgs < 2 then return end
     local spacing = tonumber(select(numArgs, ...))
     if spacing then
         for i = 1, numArgs - 1 do self.Frame:ForFrame(select(i, ...), 'SetSpacing', spacing) end
@@ -646,6 +667,7 @@ end
 
 function CleanBars:SetPaddingForFrames(...)
     local numArgs = select('#', ...)
+    if numArgs < 3 then return end
     local pW, pH = select(numArgs - 1, ...)
     if tonumber(pW) and tonumber(pH) then
         for i = 1, numArgs - 2 do self.Frame:ForFrame(select(i, ...), 'SetPadding', tonumber(pW), tonumber(pH)) end
@@ -666,10 +688,17 @@ end
 
 function CleanBars:ToggleGrid() self:SetShowGrid(not self:ShowGrid()) end
 function CleanBars:SetShowGrid(enable)
-    self.db.profile.showgrid = enable or false
+    self.db.profile.ab.showgrid = enable or false
+    if not InCombatLockdown() then
+        SetCVar("alwaysShowActionBars", self.db.profile.ab.showgrid and 1 or 0)
+        local gridVal = self.db.profile.ab.showgrid and 1 or 0
+        for _, b in pairs(self.ActionButton.active) do
+            b:SetAttribute('showgrid', gridVal)
+        end
+    end
     self.ActionBar:ForAll('UpdateGrid')
 end
-function CleanBars:ShowGrid() return self.db.profile.showgrid end
+function CleanBars:ShowGrid() return self.db.profile.ab.showgrid end
 
 function CleanBars:SetRightClickUnit(unit)
     self.db.profile.ab.rightClickUnit = unit
@@ -705,21 +734,26 @@ function CleanBars:SetPossessBar(id)
     local prevBar = self:GetPossessBar()
     self.db.profile.possessBar = id
     local newBar = self:GetPossessBar()
-    prevBar:UpdateStateDriver()
-    newBar:UpdateStateDriver()
+    if prevBar then prevBar:UpdateStateDriver() end
+    if newBar then newBar:UpdateStateDriver() end
 end
 function CleanBars:GetPossessBar() return self.Frame:Get(self.db.profile.possessBar) end
 function CleanBars:GetVehicleBar() return self:GetPossessBar() end
 
 function CleanBars:SetNumBars(count)
-    count = max(min(count, 120), 1) 
+    if not count then return end
+    count = floor(max(min(count, 120), 1))
     if count ~= self:NumBars() then
         self.ActionBar:ForAll('Delete')
         self.db.profile.ab.count = count
         for i = 1, self:NumBars() do self.ActionBar:New(i) end
+        self.Frame:ForAll('Reanchor')
     end
 end
-function CleanBars:SetNumButtons(count) self:SetNumBars(120 / count) end
+function CleanBars:SetNumButtons(count)
+    if not count or count <= 0 then return end
+    self:SetNumBars(floor(120 / count))
+end
 function CleanBars:NumBars() return self.db.profile.ab.count end
 function CleanBars:ShowTooltips() return self.db.profile.showTooltips end
 function CleanBars:SetShowTooltips(enable) self.db.profile.showTooltips = enable or false end
@@ -750,7 +784,10 @@ function CleanBars:SetSticky(enable)
     end
 end
 function CleanBars:Sticky() return self.db.profile.sticky end
-function CleanBars:SetLinkedOpacity(enable) self.db.profile.linkedOpacity = enable or false end
+function CleanBars:SetLinkedOpacity(enable)
+    self.db.profile.linkedOpacity = enable or false
+    self.Frame:ForAll('UpdateFader')
+end
 function CleanBars:IsLinkedOpacityEnabled() return self.db.profile.linkedOpacity end
 
 function CleanBars:CreateClass(type, parentClass)

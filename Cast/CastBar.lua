@@ -1,5 +1,6 @@
+local _, ns = ...
 local MODULE = CleanBars:NewModule('CastingBar')
-local C = ConfigLocale
+local C = ns.ConfigLocale
 local CastBar, CastingBar
 local max = math.max
 
@@ -34,17 +35,27 @@ function CastBar:New()
         f.cast = CastingBar:New(f)
         f.header:SetParent(nil)
         f.header:ClearAllPoints()
+    else
+        CastingBarFrame_OnLoad(f.cast, 'player', true, false)
     end
     f:UpdateText()
     f:Layout()
     return f
 end
 
+function CastBar:Free()
+    if self.cast then
+        self.cast:UnregisterAllEvents()
+        self.cast:Hide()
+    end
+    self.super.Free(self)
+end
+
 function CastBar:GetDefaults()
     return {
-        point = 'CENTER',
+        point = 'BOTTOM',
         x = 0,
-        y = 30,
+        y = 190,
         showText = true,
         width = 250,
         height = 24,
@@ -192,9 +203,9 @@ end
 function CastingBar:OnUpdate(elapsed)
     CastingBarFrame_OnUpdate(self, elapsed)
     if self.casting then
-        self.time:SetFormattedText('%.1f', self.maxValue - self.value)
+        self.time:SetFormattedText('%.1f', max(0, self.maxValue - self.value))
     elseif self.channeling then
-        self.time:SetFormattedText('%.1f', self.value)
+        self.time:SetFormattedText('%.1f', max(0, self.value))
     end
 end
 

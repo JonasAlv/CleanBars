@@ -186,7 +186,10 @@ end
 
 function ClassBar:GetDefaults()
     return {
-        point = 'CENTER',
+        point = 'BOTTOM',
+        x = -180,
+        y = 144,
+        anchor = '3TL',
         spacing = 2
     }
 end

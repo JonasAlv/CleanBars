@@ -1,4 +1,5 @@
-﻿local _G = getfenv(0)
+﻿local _, ns = ...
+local _G = getfenv(0)
 local ceil = math.ceil
 local min = math.min
 local max = math.max
@@ -32,6 +33,7 @@ function ActionButton:New(id)
     if b then
         if not InCombatLockdown() then
             b:SetAttribute('action--base', id)
+            b:SetAttribute('showgrid', CleanBars:ShowGrid() and 1 or 0)
             b:SetAttribute('_childupdate-action', [[
                 local id = message and self:GetAttribute('action--' .. message) or self:GetAttribute('action--base')
                 self:SetAttribute('action', id)
@@ -100,6 +102,13 @@ function ActionButton:Restore(id)
     local b = self.unused[id]
     if b then
         self.unused[id] = nil
+        b:RegisterEvent('PLAYER_ENTERING_WORLD')
+        b:RegisterEvent('ACTIONBAR_SLOT_CHANGED')
+        b:RegisterEvent('UPDATE_BINDINGS')
+        b:RegisterEvent('ACTIONBAR_PAGE_CHANGED')
+        b:RegisterEvent('UPDATE_BONUS_ACTIONBAR')
+        b:RegisterEvent('ACTIONBAR_SHOWGRID')
+        b:RegisterEvent('ACTIONBAR_HIDEGRID')
         if not InCombatLockdown() then
             b:Show()
         end
@@ -132,7 +141,11 @@ function ActionButton:OnEnter()
     KeyBound:Set(self)
 end
 
-hooksecurefunc('ActionButton_UpdateHotkeys', ActionButton.UpdateHotkey)
+hooksecurefunc('ActionButton_UpdateHotkeys', function(self, buttonType)
+    if self.UpdateHotkey and self:GetAttribute('action--base') then
+        self:UpdateHotkey(buttonType)
+    end
+end)
 
 hooksecurefunc('ActionButton_Update', function(self)
     if self.UpdateGrid then
@@ -309,7 +322,14 @@ function ActionBar:GetDefaults()
     local defaults = {}
     defaults.point = 'BOTTOM'
     defaults.x = 0
-    defaults.y = 40*(self.id-1)
+    defaults.y = 18 + 42 * (self.id - 1)
+    if self.id == 2 then
+        defaults.anchor = '1TC'
+    elseif self.id == 3 then
+        defaults.anchor = '2TC'
+    elseif self.id > 3 then
+        defaults.hidden = true
+    end
     defaults.pages = {}
     defaults.spacing = 4
     defaults.padW = 2
@@ -434,7 +454,8 @@ function ActionBar:UpdateActions()
     for state,condition in ipairs(self.conditions) do
         local page = self:GetPage(condition)
         for i,b in pairs(self.buttons) do
-            local id = page and ToValidID(i + (self.id + page - 1)*maxSize) or nil
+            local baseID = b:GetAttribute('action--base') or (self.baseID + i)
+            local id = page and ToValidID(baseID + (self.id + page - 1)*maxSize) or nil
             if not InCombatLockdown() then
                 b:SetAttribute('action--S' .. state, id)
             end
@@ -468,6 +489,7 @@ function ActionBar:LoadStateController()
 end
 
 function ActionBar:RefreshActions()
+    if InCombatLockdown() then return end
     local state = self.header:GetAttribute('state-page')
     if state then
         self.header:Execute(format([[ control:ChildUpdate('action', '%s') ]], state))
@@ -491,10 +513,6 @@ function ActionBar:HideGrid()
 end
 
 function ActionBar:UpdateGrid()
-    local show = CleanBars:ShowGrid() and 1 or 0
-    if not InCombatLockdown() then
-        SetCVar("alwaysShowActionBars", show)
-    end
     for _,b in pairs(self.buttons) do
         b:UpdateGrid()
     end
@@ -521,7 +539,7 @@ function ActionBar:ForAll(method, ...)
 end
 
 do
-    local L = ConfigLocale
+    local L = ns.ConfigLocale
 
     local function ConditionDropdown_New(panel, condition, text)
         local id = tostring(condition):gsub('[^%w]', '')
@@ -699,6 +717,6 @@ do
         AddShowState(menu)
         AddAdvancedLayout(menu)
 
-        ActionBar.menu = menu
+        self.menu = menu
     end
 end

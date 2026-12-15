@@ -1,3 +1,4 @@
+local _, ns = ...
 local Frame = CleanBars:CreateClass('Frame')
 CleanBars.Frame = Frame
 
@@ -56,7 +57,9 @@ end
 function Frame:Free()
     active[self.id] = nil
 
-    UnregisterStateDriver(self.header, 'display', 'show')
+    if not InCombatLockdown() then
+        UnregisterStateDriver(self.header, 'display')
+    end
     FadeManager:Remove(self)
 
     for i in pairs(self.buttons) do
@@ -344,18 +347,12 @@ function Frame:GetExpectedAlpha()
     return alpha * fadeMultiplier
 end
 
-local function isChildFocus(...)
-    local focus = GetMouseFocus()
-    for i = 1, select('#', ...) do
-        if focus == select(i, ...) then
+local function isChildFocus(parent, focus)
+    while focus do
+        if focus == parent then
             return true
         end
-    end
-    for i = 1, select('#', ...) do
-        local f = select(i, ...)
-        if f:IsShown() and isChildFocus(f:GetChildren()) then
-            return true
-        end
+        focus = focus:GetParent()
     end
     return false
 end
@@ -363,14 +360,16 @@ end
 if Frame.IsMouseOver then
     function Frame:IsFocus()
         if self:IsMouseOver(1, -1, -1, 1) then
-            return (GetMouseFocus() == _G['WorldFrame']) or isChildFocus(self:GetChildren())
+            local focus = GetMouseFocus()
+            return (focus == _G['WorldFrame']) or isChildFocus(self, focus)
         end
         return CleanBars:IsLinkedOpacityEnabled() and self:IsDockedFocus()
     end
 else
     function Frame:IsFocus()
         if MouseIsOver(self, 1, -1, -1, 1) then
-            return (GetMouseFocus() == _G['WorldFrame']) or isChildFocus(self:GetChildren())
+            local focus = GetMouseFocus()
+            return (focus == _G['WorldFrame']) or isChildFocus(self, focus)
         end
         return CleanBars:IsLinkedOpacityEnabled() and self:IsDockedFocus()
     end
@@ -433,10 +432,10 @@ function Frame:GetShowStates()
 end
 
 function Frame:UpdateShowStates()
+    if InCombatLockdown() then return end
     local showstates = self:GetShowStates()
     if showstates then
         RegisterStateDriver(self.header, 'display', showstates)
-        self.header:SetAttribute('state-display', SecureCmdOptionParse(showstates))
     else
         UnregisterStateDriver(self.header, 'display')
         self.header:Show()
@@ -661,7 +660,7 @@ function Frame:ShowMenu()
         if menu then
             menu:Hide()
             menu:SetOwner(self)
-            menu:ShowPanel(ConfigLocale.Layout)
+            menu:ShowPanel(ns.ConfigLocale.Layout)
             menu:Show()
         end
     end
@@ -678,8 +677,11 @@ end
 function Frame:UpdateFader()
     if self.sets.hidden then
         FadeManager:Remove(self)
-    else
+    elseif self:GetFadeMultiplier() < 1 or self.sets.showstates or CleanBars:IsLinkedOpacityEnabled() then
         FadeManager:Add(self)
+    else
+        FadeManager:Remove(self)
+        self:UpdateAlpha()
     end
 end
 

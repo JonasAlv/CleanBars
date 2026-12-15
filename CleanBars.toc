@@ -15,17 +15,20 @@ Locale\Modules.lua
 
 CleanBars.lua
 
-FadeManager.lua
-Drag.lua
-Frame.lua
-BindButton.lua
-ActionBar.lua
-PetBar.lua
-ClassBar.lua
-BagBar.lua
-MenuBar.lua
-VehicleBar.lua
-Minimap.lua
+## Core
+Core\FadeManager.lua
+Core\Drag.lua
+Core\Frame.lua
+Core\BindButton.lua
+
+## Bars
+Bars\ActionBar.lua
+Bars\PetBar.lua
+Bars\ClassBar.lua
+Bars\BagBar.lua
+Bars\MenuBar.lua
+Bars\VehicleBar.lua
+Bars\Minimap.lua
 
 ## Config
 Config\Menu.lua

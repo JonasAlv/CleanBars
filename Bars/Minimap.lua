@@ -1,4 +1,5 @@
-local L = Locale
+local _, ns = ...
+local L = ns.Locale
 
 local MinimapButton = CreateFrame('Button', 'CleanBarsMinimapButton', Minimap)
 CleanBars.Minimap = MinimapButton
@@ -8,7 +9,7 @@ function MinimapButton:Load()
 	local TEXT_COLOR = {r = 1, g = 1, b = 1}
 	local TEXT_LABEL = "CB"
 
-	self:SetSize(34, 34)
+	self:SetSize(31, 31)
 	self:SetFrameStrata('MEDIUM')
 	self:SetClampedToScreen(true)
 	self:SetMovable(true)
@@ -18,18 +19,18 @@ function MinimapButton:Load()
 	local CleanBarsMinimapBG = self:CreateTexture(nil, 'BACKGROUND')
 	CleanBarsMinimapBG:SetTexture('Interface\\Minimap\\UI-Minimap-Background')
 	CleanBarsMinimapBG:SetVertexColor(BG_COLOR.r, BG_COLOR.g, BG_COLOR.b, BG_COLOR.a)
-	CleanBarsMinimapBG:SetSize(21, 21)
-	CleanBarsMinimapBG:SetPoint('CENTER', 0, 0)
+	CleanBarsMinimapBG:SetSize(20, 20)
+	CleanBarsMinimapBG:SetPoint('TOPLEFT', 7, -5)
 
 	local CleanBarsMinimapLabel = self:CreateFontString(nil, 'OVERLAY')
 	CleanBarsMinimapLabel:SetFont('Fonts\\FRIZQT__.TTF', 9, 'OUTLINE')
-	CleanBarsMinimapLabel:SetPoint('CENTER', 0, 0)
+	CleanBarsMinimapLabel:SetPoint('CENTER', 1, 0)
 	CleanBarsMinimapLabel:SetText(TEXT_LABEL)
 	CleanBarsMinimapLabel:SetTextColor(TEXT_COLOR.r, TEXT_COLOR.g, TEXT_COLOR.b)
 
 	local CleanBarsMinimapBorder = self:CreateTexture(nil, 'OVERLAY')
 	CleanBarsMinimapBorder:SetTexture('Interface\\Minimap\\MiniMap-TrackingBorder')
-	CleanBarsMinimapBorder:SetSize(52, 52)
+	CleanBarsMinimapBorder:SetSize(53, 53)
 	CleanBarsMinimapBorder:SetPoint('TOPLEFT', 0, 0)
 	self:SetHighlightTexture('Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight')
 
@@ -109,7 +110,7 @@ function MinimapButton:OnUpdate()
 end
 
 function MinimapButton:UpdatePosition()
-	local angle = math.rad(CleanBars:GetMinimapButtonPosition() or random(0, 360))
+	local angle = math.rad(CleanBars:GetMinimapButtonPosition() or 200)
 	local cos = math.cos(angle)
 	local sin = math.sin(angle)
 	local minimapShape = GetMinimapShape and GetMinimapShape() or 'ROUND'
@@ -154,6 +155,7 @@ function MinimapButton:UpdatePosition()
 		y = math.max(-86, math.min(110*sin, 82))
 	end
 
+	self:ClearAllPoints()
 	self:SetPoint('CENTER', x, y)
 end
 

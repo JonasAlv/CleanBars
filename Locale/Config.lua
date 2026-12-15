@@ -1,4 +1,6 @@
-ConfigLocale = {}
+local _, ns = ...
+local ConfigLocale = {}
+ns.ConfigLocale = ConfigLocale
 ConfigLocale.Scale = 'Scale'
 ConfigLocale.Opacity = 'Opacity'
 ConfigLocale.FadedOpacity = 'Faded Opacity'

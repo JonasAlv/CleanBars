@@ -1,6 +1,8 @@
 
 
-Locale = {}
+local _, ns = ...
+local Locale = {}
+ns.Locale = Locale
 Locale.NewPlayer = 'Created new profile for %s'
 Locale.Updated = 'Updated to v%s'
 

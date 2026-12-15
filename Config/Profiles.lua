@@ -1,4 +1,5 @@
-local L = ConfigLocale
+local _, ns = ...
+local L = ns.ConfigLocale
 local _G = getfenv(0)
 
 local NUM_ITEMS = 12
@@ -39,7 +40,7 @@ local function Panel_UpdateList(self)
     table.sort(list)
 
     local scrollFrame = self.scrollFrame
-    local scrollOffset = scrollFrame.offset
+    local scrollOffset = FauxScrollFrame_GetOffset(scrollFrame)
     FauxScrollFrame_Update(scrollFrame, size, NUM_ITEMS, height + offset)
 
     for i = 1, NUM_ITEMS do
@@ -76,29 +77,34 @@ local function Panel_CreatePopupDialog(panel)
         button2 = CANCEL,
         hasEditBox = 1,
         maxLetters = 24,
-        OnAccept = function()
-            local text = _G[this:GetParent():GetName()..'EditBox']:GetText()
+        OnAccept = function(self)
+            local text = _G[self:GetName()..'EditBox']:GetText()
             if text ~= '' then
                 CleanBars:SaveProfile(text)
                 panel:UpdateList()
                 panel:Highlight(text)
             end
         end,
-        EditBoxOnEnterPressed = function()
-            local text = _G[this:GetParent():GetName()..'EditBox']:GetText()
+        EditBoxOnEnterPressed = function(self)
+            local text = self:GetText()
             if text ~= '' then
                 CleanBars:SaveProfile(text)
                 panel:UpdateList()
                 panel:Highlight(text)
             end
+            self:GetParent():Hide()
         end,
-        OnShow = function()
-            _G[this:GetName()..'EditBox']:SetFocus()
-            _G[this:GetName()..'EditBox']:SetText(UnitName('player'))
-            _G[this:GetName()..'EditBox']:HighlightText()
+        EditBoxOnEscapePressed = function(self)
+            self:GetParent():Hide()
         end,
-        OnHide = function()
-            _G[this:GetName()..'EditBox']:SetText('')
+        OnShow = function(self)
+            local editBox = _G[self:GetName()..'EditBox']
+            editBox:SetFocus()
+            editBox:SetText(UnitName('player'))
+            editBox:HighlightText()
+        end,
+        OnHide = function(self)
+            _G[self:GetName()..'EditBox']:SetText('')
         end,
         timeout = 0, exclusive = 1, hideOnEscape = 1
     }
@@ -130,6 +136,10 @@ do
 
     local set = panel:NewButton(L.Set, 64, 22)
     set:SetScript('OnClick', function()
+        if InCombatLockdown() then
+            CleanBars:Print("Can't change settings in combat.")
+            return
+        end
         local selected = panel.selected
         if selected then
             CleanBars:SetProfile(selected:GetText())
@@ -140,11 +150,21 @@ do
     set:SetPoint('BOTTOMLEFT', 10, 10)
 
     local save = panel:NewButton(L.Save, 64, 22)
-    save:SetScript('OnClick', function() StaticPopup_Show('CleanBars_OPTIONS_SAVE_PROFILE') end)
+    save:SetScript('OnClick', function()
+        if InCombatLockdown() then
+            CleanBars:Print("Can't change settings in combat.")
+            return
+        end
+        StaticPopup_Show('CleanBars_OPTIONS_SAVE_PROFILE')
+    end)
     save:SetPoint('LEFT', set, 'RIGHT', 4, 0)
 
     local copy = panel:NewButton(L.Copy, 64, 22)
     copy:SetScript('OnClick', function()
+        if InCombatLockdown() then
+            CleanBars:Print("Can't change settings in combat.")
+            return
+        end
         local selected = panel.selected
         if selected then
             CleanBars:CopyProfile(selected:GetText())
@@ -154,6 +174,10 @@ do
 
     local delete = panel:NewButton(L.Delete, 64, 22)
     delete:SetScript('OnClick', function()
+        if InCombatLockdown() then
+            CleanBars:Print("Can't change settings in combat.")
+            return
+        end
         local selected = panel.selected
         if selected then
             CleanBars:DeleteProfile(selected:GetText())

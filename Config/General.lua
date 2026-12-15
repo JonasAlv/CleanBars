@@ -1,4 +1,5 @@
-local L = ConfigLocale
+local _, ns = ...
+local L = ns.ConfigLocale
 local _G = getfenv(0)
 
 local CleanBars = LibStub("AceAddon-3.0"):GetAddon("CleanBars")
@@ -185,7 +186,8 @@ do
         dd:SetScript('OnShow', function(self)
             UIDropDownMenu_SetWidth(self, 110)
             UIDropDownMenu_Initialize(self, self.Initialize)
-            UIDropDownMenu_SetSelectedValue(self, CleanBars:GetPossessBar().id)
+            local possessBar = CleanBars:GetPossessBar()
+            UIDropDownMenu_SetSelectedValue(self, possessBar and possessBar.id or 1)
         end)
 
         local function Item_OnClick(self)
@@ -198,7 +200,8 @@ do
         end
 
         function dd:Initialize()
-            local selected = CleanBars:GetPossessBar().id
+            local possessBar = CleanBars:GetPossessBar()
+            local selected = possessBar and possessBar.id or 1
             for i = 1, CleanBars:NumBars() do
                 AddItem('Action Bar ' .. i, i, Item_OnClick, i == selected)
             end
@@ -208,15 +211,15 @@ do
 
     local quickMove = AddClickActionSelector(Options, 'QuickMoveKey', L.QuickMoveKey, 'PICKUPACTION')
     quickMove:ClearAllPoints()
-    quickMove:SetPoint('TOPLEFT', stickyBars, 'TOPRIGHT', 250, 0)
+    quickMove:SetPoint('TOPLEFT', stickyBars, 'TOPRIGHT', 160, -6)
 
     local rightClickUnit = AddRightClickTargetSelector(Options)
     rightClickUnit:ClearAllPoints()
-    rightClickUnit:SetPoint('TOPLEFT', quickMove, 'BOTTOMLEFT', 0, -24)
+    rightClickUnit:SetPoint('TOPLEFT', quickMove, 'BOTTOMLEFT', 0, -32)
 
     local possess = AddPossessBarSelector(Options)
     possess:ClearAllPoints()
-    possess:SetPoint('TOPLEFT', rightClickUnit, 'BOTTOMLEFT', 0, -24)
+    possess:SetPoint('TOPLEFT', rightClickUnit, 'BOTTOMLEFT', 0, -32)
 end
 
 do

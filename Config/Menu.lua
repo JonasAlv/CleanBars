@@ -1,7 +1,8 @@
+local _, ns = ...
 local Menu = CleanBars:CreateClass('Frame')
 CleanBars.Menu = Menu
 
-local L = ConfigLocale
+local L = ns.ConfigLocale
 local _G = getfenv(0)
 local max = math.max
 local min = math.min
@@ -94,7 +95,7 @@ function Menu:ShowPanel(name)
             panel:Show()
             if panel.Refresh then panel:Refresh() end
             
-            local calcHeight = panel.contentHeight or panel.height or 0
+            local calcHeight = (panel.contentHeight and panel.contentHeight > 0 and panel.contentHeight) or panel.height or 0
             
             self:SetWidth(max(220, panel.width + self.extraWidth))
             self:SetHeight(max(100, calcHeight + self.extraHeight + 10))
