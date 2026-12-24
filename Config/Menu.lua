@@ -243,7 +243,8 @@ function Panel:NewCheckButton(id, text)
         id = tostring(text):gsub('[^%w]', '')
     end
 
-    local button = CreateFrame('CheckButton', self:GetName() .. 'Check' .. id, self, 'InterfaceOptionsCheckButtonTemplate')
+    local checkTemplate = ns.isVanilla and 'OptionsCheckButtonTemplate' or 'InterfaceOptionsCheckButtonTemplate'
+    local button = CreateFrame('CheckButton', self:GetName() .. 'Check' .. id, self, checkTemplate)
     _G[button:GetName() .. 'Text']:SetText(text)
 
     local prev = self.lastControl

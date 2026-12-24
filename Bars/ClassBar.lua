@@ -1,4 +1,5 @@
-﻿local _G = getfenv(0)
+﻿local _, ns = ...
+local _G = getfenv(0)
 local format = string.format
 local BUTTON_SIZE = 30
 local BUTTON_BORDER_SCALE = (66/36) * BUTTON_SIZE
@@ -15,7 +16,8 @@ end
 function ClassButton:Create(id)
     local name = format('CleanBarsClassButton%d', id)
 
-    local b = self:Bind(CreateFrame('CheckButton', name, nil, 'SecureActionButtonTemplate'))
+    local template = not ns.isVanilla and 'SecureActionButtonTemplate' or nil
+    local b = self:Bind(CreateFrame('CheckButton', name, nil, template))
     b:SetWidth(BUTTON_SIZE)
     b:SetHeight(BUTTON_SIZE)
     b:SetID(id)

@@ -1,5 +1,6 @@
 ﻿if CleanBars.SpellButton then return end
 
+local _, ns = ...
 local SpellButton = CleanBars:CreateClass('CheckButton', CleanBars.BindableButton)
 CleanBars.SpellButton = SpellButton
 
@@ -16,7 +17,8 @@ function SpellButton:New(spellID)
 end
 
 function SpellButton:Create()
-    local b = self:Bind(CreateFrame('CheckButton', string.format('CleanBarsSpellButton%d', self:GetNextID()), nil, 'SecureActionButtonTemplate, ActionButtonTemplate'))
+    local template = ns.isVanilla and 'ActionButtonTemplate' or 'SecureActionButtonTemplate, ActionButtonTemplate'
+    local b = self:Bind(CreateFrame('CheckButton', string.format('CleanBarsSpellButton%d', self:GetNextID()), nil, template))
     if not InCombatLockdown() then
         b:SetAttribute('type', 'spell')
     end

@@ -20,7 +20,9 @@ local lock = Options:NewButton(L.EnterConfigMode, 136, 22)
 lock:SetScript('OnClick', function(self)
     if CombatBlock(self) then return end
     CleanBars:ToggleLockedFrames()
-    HideUIPanel(InterfaceOptionsFrame)
+    if InterfaceOptionsFrame then
+        HideUIPanel(InterfaceOptionsFrame)
+    end
 end)
 lock:SetPoint('TOPLEFT', 12, -72)
 
@@ -28,7 +30,9 @@ local bind = Options:NewButton(L.EnterBindingMode, 136, 22)
 bind:SetScript('OnClick', function(self)
     if CombatBlock(self) then return end
     CleanBars:ToggleBindingMode()
-    HideUIPanel(InterfaceOptionsFrame)
+    if InterfaceOptionsFrame then
+        HideUIPanel(InterfaceOptionsFrame)
+    end
 end)
 bind:SetPoint('LEFT', lock, 'RIGHT', 4, 0)
 
@@ -68,7 +72,12 @@ lockButtons:SetScript('OnShow', function(self)
 end)
 lockButtons:SetScript('OnClick', function(self, ...)
     if CombatBlock(self, function() return LOCK_ACTIONBAR == '1' end) then return end
-    _G['InterfaceOptionsActionBarsPanelLockActionBars']:Click(...)
+    local btn = _G['InterfaceOptionsActionBarsPanelLockActionBars']
+    if btn then
+        btn:Click(...)
+    else
+        LOCK_ACTIONBAR = self:GetChecked() and '1' or '0'
+    end
 end)
 lockButtons:SetPoint('TOP', showMinimapButton, 'BOTTOM', 0, -10)
 

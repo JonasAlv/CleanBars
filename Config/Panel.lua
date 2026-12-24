@@ -1,5 +1,8 @@
+local _, ns = ...
 local Panel = CleanBars:CreateClass('Frame')
 local _G = getfenv(0)
+local CHECK_TEMPLATE = ns.isVanilla and 'OptionsCheckButtonTemplate' or 'InterfaceOptionsCheckButtonTemplate'
+local SMALL_CHECK_TEMPLATE = ns.isVanilla and 'OptionsCheckButtonTemplate' or 'InterfaceOptionsSmallCheckButtonTemplate'
 
 function Panel:New(name, title, subtitle, parent)
     local f = self:Bind(CreateFrame('Frame', name, UIParent))
@@ -25,7 +28,7 @@ function Panel:New(name, title, subtitle, parent)
 end
 
 function Panel:NewCheckButton(id, text)
-    local b = CreateFrame('CheckButton', self:GetName() .. 'Check' .. id, self, 'InterfaceOptionsCheckButtonTemplate')
+    local b = CreateFrame('CheckButton', self:GetName() .. 'Check' .. id, self, CHECK_TEMPLATE)
     _G[b:GetName() .. 'Text']:SetText(text)
 
     local prev = self.lastControl
@@ -40,7 +43,7 @@ function Panel:NewCheckButton(id, text)
 end
 
 function Panel:NewSmallCheckButton(id, text)
-    local b = CreateFrame('CheckButton', self:GetName() .. 'CheckSmall' .. id, self, 'InterfaceOptionsSmallCheckButtonTemplate')
+    local b = CreateFrame('CheckButton', self:GetName() .. 'CheckSmall' .. id, self, SMALL_CHECK_TEMPLATE)
     _G[b:GetName() .. 'Text']:SetText(text)
 
     local prev = self.lastControl
@@ -55,7 +58,8 @@ function Panel:NewSmallCheckButton(id, text)
 end
 
 function Panel:NewSecureCheckButton(id, text, template)
-    local b = CreateFrame('CheckButton', self:GetName() .. 'SecureCheck' .. id, self, 'InterfaceOptionsCheckButtonTemplate,' .. template)
+    local fullTemplate = ns.isVanilla and CHECK_TEMPLATE or (CHECK_TEMPLATE .. ',' .. template)
+    local b = CreateFrame('CheckButton', self:GetName() .. 'SecureCheck' .. id, self, fullTemplate)
     _G[b:GetName() .. 'Text']:SetText(text)
 
     local prev = self.lastControl

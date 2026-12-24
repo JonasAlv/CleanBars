@@ -53,3 +53,43 @@ end
 if not _G.AUTO_SELF_CAST_KEY_TEXT then
     _G.AUTO_SELF_CAST_KEY_TEXT = 'Self Cast Key'
 end
+
+if not _G.ALT_KEY then
+    _G.ALT_KEY = 'ALT'
+end
+
+if not _G.CTRL_KEY then
+    _G.CTRL_KEY = 'CTRL'
+end
+
+if not _G.SHIFT_KEY then
+    _G.SHIFT_KEY = 'SHIFT'
+end
+
+if not _G.NONE_KEY then
+    _G.NONE_KEY = 'None'
+end
+
+if not _G.InterfaceOptions_AddCategory then
+    _G.InterfaceOptions_AddCategory = function() end
+end
+
+if not _G.GetModifiedClick then
+    _G.GetModifiedClick = function()
+        return 'NONE'
+    end
+end
+
+if not _G.SetModifiedClick then
+    _G.SetModifiedClick = function() end
+end
+
+if not _G.SaveBindings then
+    _G.SaveBindings = function() end
+end
+
+if not _G.GetCurrentBindingSet then
+    _G.GetCurrentBindingSet = function()
+        return 1
+    end
+end
