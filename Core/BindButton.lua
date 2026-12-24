@@ -1,4 +1,5 @@
-﻿local _G = getfenv(0)
+﻿local _, ns = ...
+local _G = getfenv(0)
 local format = string.format
 local select = select
 local GetBindingKey = GetBindingKey
@@ -32,11 +33,34 @@ function BindableButton:GetHotkey(buttonType)
     return key and KeyBound:ToShortKey(key) or ''
 end
 
+local function vanillaBindingName(btn)
+    if not ns.isVanilla or not btn then return nil end
+    local id = btn.cleanBarsActionID or btn:GetID()
+    if not id or id < 1 or id > 72 then return nil end
+    if id <= 12 then
+        return 'ACTIONBUTTON' .. id
+    elseif id <= 24 then
+        return 'BONUSACTIONBUTTON' .. (id - 12)
+    elseif id <= 36 then
+        return 'MULTIACTIONBAR3BUTTON' .. (id - 24)
+    elseif id <= 48 then
+        return 'MULTIACTIONBAR4BUTTON' .. (id - 36)
+    elseif id <= 60 then
+        return 'MULTIACTIONBAR2BUTTON' .. (id - 48)
+    else
+        return 'MULTIACTIONBAR1BUTTON' .. (id - 60)
+    end
+end
+
 function BindableButton:GetBlizzBindings(buttonType)
     local bType = buttonType or self.buttonType
     if bType then
         local id = (self.GetAttribute and self:GetAttribute('bindingid')) or self:GetID()
         return GetBindingKey(bType .. id)
+    end
+    local vanillaName = vanillaBindingName(self)
+    if vanillaName then
+        return GetBindingKey(vanillaName)
     end
 end
 
@@ -78,7 +102,12 @@ function BindableButton:SetKey(key)
         local id = (self.GetAttribute and self:GetAttribute('bindingid')) or self:GetID()
         SetBinding(key, self.buttonType .. id)
     else
-        SetBindingClick(key, self:GetName(), 'LeftButton')
+        local vanillaName = vanillaBindingName(self)
+        if vanillaName then
+            SetBinding(key, vanillaName)
+        else
+            SetBindingClick(key, self:GetName(), 'LeftButton')
+        end
     end
 end
 

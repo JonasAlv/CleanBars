@@ -23,6 +23,8 @@ do
     FadeWatcher.DELAY = 0.12
 
     FadeWatcher:SetScript('OnUpdate', function(self, elapsed)
+        self = self or this
+        elapsed = elapsed or arg1 or 0
         if not next(watchedFrames) then
             self:Hide()
             return
@@ -41,6 +43,7 @@ do
     end)
 
     FadeWatcher:SetScript('OnHide', function(self)
+        self = self or this
         self.nextUpdate = 0
     end)
 
@@ -60,6 +63,8 @@ do
     Fader:Hide()
 
     Fader:SetScript('OnUpdate', function(self, elapsed)
+        self = self or this
+        elapsed = elapsed or arg1 or 0
         if not next(fadingFrames) then
             self:Hide()
             return

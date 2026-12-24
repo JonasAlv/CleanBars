@@ -32,12 +32,12 @@ function Drag:New(owner)
 
     f:RegisterForClicks('AnyUp')
     f:RegisterForDrag('LeftButton')
-    f:SetScript('OnMouseDown', self.StartMoving)
-    f:SetScript('OnMouseUp', self.StopMoving)
-    f:SetScript('OnMouseWheel', self.OnMouseWheel)
-    f:SetScript('OnClick', self.OnClick)
-    f:SetScript('OnEnter', self.OnEnter)
-    f:SetScript('OnLeave', self.OnLeave)
+    f:SetScript('OnMouseDown', function(s, b) Drag.StartMoving(s or this, b or arg1) end)
+    f:SetScript('OnMouseUp', function(s) Drag.StopMoving(s or this) end)
+    f:SetScript('OnMouseWheel', function(s, d) Drag.OnMouseWheel(s or this, d or arg1) end)
+    f:SetScript('OnClick', function(s, b) Drag.OnClick(s or this, b or arg1) end)
+    f:SetScript('OnEnter', function(s) Drag.OnEnter(s or this) end)
+    f:SetScript('OnLeave', function(s) Drag.OnLeave(s or this) end)
     f:Hide()
 
     return f
