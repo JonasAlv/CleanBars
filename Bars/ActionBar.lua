@@ -31,7 +31,7 @@ ActionButton.active = {}
 function ActionButton:New(id)
     local b = self:Restore(id) or self:Create(id)
     if b then
-        if not InCombatLockdown() then
+        if not InCombatLockdown() and not ns.isVanilla and b.SetAttribute then
             b:SetAttribute('action--base', id)
             b:SetAttribute('showgrid', CleanBars:ShowGrid() and 1 or 0)
             b:SetAttribute('_childupdate-action', [[
@@ -83,11 +83,13 @@ function ActionButton:Create(id)
     if b then
         self:Bind(b)
 
-        if not InCombatLockdown() then
+        if not InCombatLockdown() and not ns.isVanilla and b.SetAttribute then
             b:SetAttribute('bindingid', b:GetID())
             b:SetID(0)
             b:SetAttribute('useparent-actionpage', nil)
             b:SetAttribute('useparent-unit', true)
+            b:ClearAllPoints()
+        elseif ns.isVanilla then
             b:ClearAllPoints()
         end
 

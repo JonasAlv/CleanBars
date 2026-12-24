@@ -23,22 +23,26 @@ function Frame:Create(id)
     f:SetMovable(true)
     f.id = id
 
-    f.header = CreateFrame('Frame', nil, f, 'SecureHandlerStateTemplate')
-    f.header:SetAttribute('_onstate-display', [[
-        local newstate = newstate or 'show'
-        if newstate == 'hide' then
-            self:SetAttribute('frame-alpha', nil)
-            self:Hide()
-        else
-            local stateAlpha = tonumber(newstate)
-            if stateAlpha then
-                self:SetAttribute('frame-alpha', stateAlpha/100)
-            else
+    if ns.isVanilla then
+        f.header = CreateFrame('Frame', nil, f)
+    else
+        f.header = CreateFrame('Frame', nil, f, 'SecureHandlerStateTemplate')
+        f.header:SetAttribute('_onstate-display', [[
+            local newstate = newstate or 'show'
+            if newstate == 'hide' then
                 self:SetAttribute('frame-alpha', nil)
+                self:Hide()
+            else
+                local stateAlpha = tonumber(newstate)
+                if stateAlpha then
+                    self:SetAttribute('frame-alpha', stateAlpha/100)
+                else
+                    self:SetAttribute('frame-alpha', nil)
+                end
+                self:Show()
             end
-            self:Show()
-        end
-    ]])
+        ]])
+    end
     f.header:SetAllPoints(f)
 
     f.drag = CleanBars.DragFrame:New(f)
@@ -57,7 +61,7 @@ end
 function Frame:Free()
     active[self.id] = nil
 
-    if not InCombatLockdown() then
+    if not InCombatLockdown() and not ns.isVanilla then
         UnregisterStateDriver(self.header, 'display')
     end
     FadeManager:Remove(self)
@@ -334,7 +338,7 @@ function Frame:GetExpectedAlpha()
         end
     end
 
-    local stateAlpha = self.header:GetAttribute('frame-alpha')
+    local stateAlpha = self.header.GetAttribute and self.header:GetAttribute('frame-alpha')
     if stateAlpha then
         return stateAlpha
     end
@@ -435,9 +439,13 @@ function Frame:UpdateShowStates()
     if InCombatLockdown() then return end
     local showstates = self:GetShowStates()
     if showstates then
-        RegisterStateDriver(self.header, 'display', showstates)
+        if not ns.isVanilla then
+            RegisterStateDriver(self.header, 'display', showstates)
+        end
     else
-        UnregisterStateDriver(self.header, 'display')
+        if not ns.isVanilla then
+            UnregisterStateDriver(self.header, 'display')
+        end
         self.header:Show()
     end
 end

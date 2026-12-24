@@ -7,6 +7,7 @@
 ## OptionalDeps: Ace3, LibKeyBound-1.0, ButtonFacade
 
 embeds.xml
+Compat.lua
 
 # Load Strings/Locales First
 Locale\Core.lua

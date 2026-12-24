@@ -177,9 +177,11 @@ function CleanBars:Load()
     self.PetBar:New()
     self.BagBar:New()
     self.MenuBar:New()
-    self.VehicleBar:New()
+    if not ns.isVanilla then
+        self.VehicleBar:New()
+    end
 
-    if self.TotemBar and self.TotemBar.Initialize then
+    if self.TotemBar and self.TotemBar.Initialize and not ns.isVanilla then
         self.TotemBar:Initialize()
     end
 
@@ -225,8 +227,9 @@ function CleanBars:Unload()
 end
 
 function CleanBars:HideBlizzard()
-    if not _G['VehicleSeatIndicator']:IsUserPlaced() then
-        _G['VehicleSeatIndicator']:SetPoint("TOPRIGHT", MinimapCluster, "BOTTOMRIGHT", 0, -13)
+    local vsi = _G['VehicleSeatIndicator']
+    if vsi and not vsi:IsUserPlaced() then
+        vsi:SetPoint("TOPRIGHT", MinimapCluster, "BOTTOMRIGHT", 0, -13)
     end
 
     UIPARENT_MANAGED_FRAME_POSITIONS['MultiBarRight'] = nil
@@ -693,7 +696,9 @@ function CleanBars:SetShowGrid(enable)
         SetCVar("alwaysShowActionBars", self.db.profile.ab.showgrid and 1 or 0)
         local gridVal = self.db.profile.ab.showgrid and 1 or 0
         for _, b in pairs(self.ActionButton.active) do
-            b:SetAttribute('showgrid', gridVal)
+            if b.SetAttribute then
+                b:SetAttribute('showgrid', gridVal)
+            end
         end
     end
     self.ActionBar:ForAll('UpdateGrid')

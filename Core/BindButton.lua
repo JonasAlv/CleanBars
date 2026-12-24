@@ -35,7 +35,7 @@ end
 function BindableButton:GetBlizzBindings(buttonType)
     local bType = buttonType or self.buttonType
     if bType then
-        local id = self:GetAttribute('bindingid') or self:GetID()
+        local id = (self.GetAttribute and self:GetAttribute('bindingid')) or self:GetID()
         return GetBindingKey(bType .. id)
     end
 end
@@ -75,7 +75,7 @@ function BindableButton:SetKey(key)
     if InCombatLockdown() then return end
     
     if self.buttonType then
-        local id = self:GetAttribute('bindingid') or self:GetID()
+        local id = (self.GetAttribute and self:GetAttribute('bindingid')) or self:GetID()
         SetBinding(key, self.buttonType .. id)
     else
         SetBindingClick(key, self:GetName(), 'LeftButton')
