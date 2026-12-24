@@ -313,11 +313,43 @@ function ActionBar:New(id)
 
     f:RegisterEvent('ACTIONBAR_SHOWGRID')
     f:RegisterEvent('ACTIONBAR_HIDEGRID')
-    f:SetScript('OnEvent', f.OnEvent)
+    if ns.isVanilla then
+        if id == 1 then
+            f:RegisterEvent('UPDATE_BONUS_ACTIONBAR')
+            f:RegisterEvent('ACTIONBAR_PAGE_CHANGED')
+            f:RegisterEvent('PLAYER_ENTERING_WORLD')
+            f:UpdateVanillaPage()
+        end
+        f:SetScript('OnEvent', function()
+            ActionBar.OnEvent(this, event)
+        end)
+    else
+        f:SetScript('OnEvent', f.OnEvent)
+    end
 
     active[id] = f
 
     return f
+end
+
+function ActionBar:UpdateVanillaPage()
+    if not ns.isVanilla or self.id ~= 1 or not self.buttons then return end
+    local bonus = GetBonusBarOffset and GetBonusBarOffset() or 0
+    local pageOffset
+    if bonus > 0 then
+        pageOffset = 5 + bonus
+    else
+        pageOffset = ((GetActionBarPage and GetActionBarPage()) or 1) - 1
+    end
+    for i, b in pairs(self.buttons) do
+        local slot = pageOffset * 12 + i
+        b.cleanBarsActionID = slot
+        b:SetID(slot)
+        local prev = this
+        this = b
+        ActionButton_Update()
+        this = prev
+    end
 end
 
 function ActionBar:OnEvent(event, ...)
@@ -325,6 +357,8 @@ function ActionBar:OnEvent(event, ...)
         for _,b in pairs(self.buttons) do
             b:UpdateGrid()
         end
+    elseif ns.isVanilla and (event == 'UPDATE_BONUS_ACTIONBAR' or event == 'ACTIONBAR_PAGE_CHANGED' or event == 'PLAYER_ENTERING_WORLD') then
+        self:UpdateVanillaPage()
     end
 end
 
