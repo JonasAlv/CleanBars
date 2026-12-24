@@ -121,10 +121,11 @@ end
 
 if _G.ActionButton_Update then
     local origUpdate = _G.ActionButton_Update
-    _G.ActionButton_Update = function()
-        if not this or (this.GetName and string.find(this:GetName() or '', '^CleanBarsActionButton') and not this.cleanBarsActionID) then
+    _G.ActionButton_Update = function(button, ...)
+        local btn = button or this
+        if not btn or (btn.GetName and string.find(btn:GetName() or '', '^CleanBarsActionButton') and not btn.cleanBarsActionID) then
             return
         end
-        return origUpdate()
+        return origUpdate(button, ...)
     end
 end
