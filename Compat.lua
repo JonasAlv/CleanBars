@@ -111,6 +111,20 @@ if _G.ActionButton_GetPagedID then
         if btn and btn.cleanBarsActionID then
             return btn.cleanBarsActionID
         end
-        return origGetPagedID(button)
+        local id = origGetPagedID(btn)
+        if not id or id < 1 then
+            return 1
+        end
+        return id
+    end
+end
+
+if _G.ActionButton_Update then
+    local origUpdate = _G.ActionButton_Update
+    _G.ActionButton_Update = function()
+        if not this or (this.GetName and string.find(this:GetName() or '', '^CleanBarsActionButton') and not this.cleanBarsActionID) then
+            return
+        end
+        return origUpdate()
     end
 end

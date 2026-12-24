@@ -78,7 +78,12 @@ local function Create(id)
     elseif id <= 72 then
         return _G['MultiBarBottomLeftButton' .. (id-60)]
     end
-    return CreateFrame('CheckButton', 'CleanBarsActionButton' .. (id-72), nil, 'ActionBarButtonTemplate')
+    local b = CreateFrame('CheckButton', 'CleanBarsActionButton' .. (id-72), nil, 'ActionBarButtonTemplate')
+    if ns.isVanilla then
+        b.cleanBarsActionID = id
+        b:SetID(id)
+    end
+    return b
 end
 
 function ActionButton:Create(id)
