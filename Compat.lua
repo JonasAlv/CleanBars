@@ -93,3 +93,13 @@ if not _G.GetCurrentBindingSet then
         return 1
     end
 end
+
+if _G.UIDropDownMenu_SetWidth then
+    local origSetWidth = _G.UIDropDownMenu_SetWidth
+    _G.UIDropDownMenu_SetWidth = function(a, b, ...)
+        if type(a) == 'table' and type(b) == 'number' then
+            return origSetWidth(b, a, ...)
+        end
+        return origSetWidth(a, b, ...)
+    end
+end

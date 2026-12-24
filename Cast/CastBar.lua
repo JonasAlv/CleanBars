@@ -23,7 +23,14 @@ function MODULE:Unload()
 
     CastingBarFrame:SetAlpha(1)
     CastingBarFrame:EnableMouse(true)
-    CastingBarFrame_OnLoad(CastingBarFrame, 'player', true)
+    if ns.isVanilla then
+        local prev = this
+        this = CastingBarFrame
+        CastingBarFrame_OnLoad()
+        this = prev
+    else
+        CastingBarFrame_OnLoad(CastingBarFrame, 'player', true)
+    end
 end
 
 CastBar = CleanBars:CreateClass('Frame', CleanBars.Frame)
@@ -36,7 +43,18 @@ function CastBar:New()
         f.header:SetParent(nil)
         f.header:ClearAllPoints()
     else
-        CastingBarFrame_OnLoad(f.cast, 'player', true, false)
+        if ns.isVanilla then
+            f.cast:RegisterEvent('SPELLCAST_START')
+            f.cast:RegisterEvent('SPELLCAST_STOP')
+            f.cast:RegisterEvent('SPELLCAST_FAILED')
+            f.cast:RegisterEvent('SPELLCAST_INTERRUPTED')
+            f.cast:RegisterEvent('SPELLCAST_DELAYED')
+            f.cast:RegisterEvent('SPELLCAST_CHANNEL_START')
+            f.cast:RegisterEvent('SPELLCAST_CHANNEL_UPDATE')
+            f.cast:RegisterEvent('SPELLCAST_CHANNEL_STOP')
+        else
+            CastingBarFrame_OnLoad(f.cast, 'player', true, false)
+        end
     end
     f:UpdateText()
     f:Layout()
@@ -177,16 +195,95 @@ function CastingBar:New(parent)
     f.spark = f:CreateTexture(name .. 'Spark', 'OVERLAY')
     f.spark:Hide()
 
-    f:SetScript('OnUpdate', f.OnUpdate)
-    f:SetScript('OnEvent', f.OnEvent)
-    f:SetScript('OnShow', CastingBarFrame_OnShow)
-
-    CastingBarFrame_OnLoad(f, 'player', true, false)
+    if ns.isVanilla then
+        f:SetScript('OnUpdate', function()
+            CastingBar.OnUpdate(this, arg1)
+        end)
+        f:SetScript('OnEvent', function()
+            CastingBar.OnEvent(this, event, arg1, arg2)
+        end)
+        f:RegisterEvent('SPELLCAST_START')
+        f:RegisterEvent('SPELLCAST_STOP')
+        f:RegisterEvent('SPELLCAST_FAILED')
+        f:RegisterEvent('SPELLCAST_INTERRUPTED')
+        f:RegisterEvent('SPELLCAST_DELAYED')
+        f:RegisterEvent('SPELLCAST_CHANNEL_START')
+        f:RegisterEvent('SPELLCAST_CHANNEL_UPDATE')
+        f:RegisterEvent('SPELLCAST_CHANNEL_STOP')
+        f.unit = 'player'
+    else
+        f:SetScript('OnUpdate', f.OnUpdate)
+        f:SetScript('OnEvent', f.OnEvent)
+        f:SetScript('OnShow', CastingBarFrame_OnShow)
+        CastingBarFrame_OnLoad(f, 'player', true, false)
+    end
     
     return f
 end
 
 function CastingBar:OnEvent(event, ...)
+    if ns.isVanilla then
+        local a1, a2 = ...
+        if event == 'SPELLCAST_START' then
+            self.startTime = GetTime()
+            self.maxValue = self.startTime + ((a2 or 0) / 1000)
+            self.value = self.startTime
+            self:SetMinMaxValues(self.startTime, self.maxValue)
+            self:SetValue(self.startTime)
+            self.text:SetText(a1 or '')
+            self.casting = true
+            self.channeling = nil
+            self.failed = nil
+            self:SetAlpha(1.0)
+            self:UpdateColor()
+            self:Show()
+        elseif event == 'SPELLCAST_CHANNEL_START' then
+            self.startTime = GetTime()
+            self.endTime = self.startTime + ((a1 or 0) / 1000)
+            self.maxValue = self.endTime
+            self.value = self.endTime
+            self:SetMinMaxValues(self.startTime, self.endTime)
+            self:SetValue(self.endTime)
+            self.text:SetText(a2 or 'Channeling')
+            self.casting = nil
+            self.channeling = true
+            self.failed = nil
+            self:SetAlpha(1.0)
+            self:UpdateColor()
+            self:Show()
+        elseif event == 'SPELLCAST_DELAYED' and self.casting then
+            local delay = (a1 or 0) / 1000
+            self.startTime = (self.startTime or GetTime()) + delay
+            self.maxValue = (self.maxValue or GetTime()) + delay
+            self:SetMinMaxValues(self.startTime, self.maxValue)
+        elseif event == 'SPELLCAST_CHANNEL_UPDATE' and self.channeling then
+            local remaining = (a1 or 0) / 1000
+            local dur = (self.endTime or 0) - (self.startTime or 0)
+            self.endTime = GetTime() + remaining
+            self.startTime = self.endTime - dur
+            self.maxValue = self.endTime
+            self:SetMinMaxValues(self.startTime, self.endTime)
+        elseif event == 'SPELLCAST_FAILED' or event == 'SPELLCAST_INTERRUPTED' then
+            self.casting = nil
+            self.channeling = nil
+            self.failed = true
+            self:UpdateColor()
+            self:SetValue(self.maxValue or 1)
+            self:Hide()
+        elseif event == 'SPELLCAST_STOP' or event == 'SPELLCAST_CHANNEL_STOP' then
+            if event == 'SPELLCAST_STOP' and not self.casting then
+                return
+            end
+            if event == 'SPELLCAST_CHANNEL_STOP' and not self.channeling then
+                return
+            end
+            self.casting = nil
+            self.channeling = nil
+            self.failed = nil
+            self:Hide()
+        end
+        return
+    end
     CastingBarFrame_OnEvent(self, event, ...)
     local unit, spell = ...
     if unit == self.unit then
@@ -201,6 +298,30 @@ function CastingBar:OnEvent(event, ...)
 end
 
 function CastingBar:OnUpdate(elapsed)
+    if ns.isVanilla then
+        if self.casting then
+            local now = GetTime()
+            if now >= self.maxValue then
+                self:SetValue(self.maxValue)
+                self.casting = nil
+                self:Hide()
+                return
+            end
+            self:SetValue(now)
+            self.time:SetText(string.format('%.1f', max(0, self.maxValue - now)))
+        elseif self.channeling then
+            local now = GetTime()
+            if now >= self.endTime then
+                self.channeling = nil
+                self:Hide()
+                return
+            end
+            local remaining = self.startTime + (self.endTime - now)
+            self:SetValue(remaining)
+            self.time:SetText(string.format('%.1f', max(0, self.endTime - now)))
+        end
+        return
+    end
     CastingBarFrame_OnUpdate(self, elapsed)
     if self.casting then
         self.time:SetFormattedText('%.1f', max(0, self.maxValue - self.value))
