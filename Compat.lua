@@ -103,3 +103,14 @@ if _G.UIDropDownMenu_SetWidth then
         return origSetWidth(a, b, ...)
     end
 end
+
+if _G.ActionButton_GetPagedID then
+    local origGetPagedID = _G.ActionButton_GetPagedID
+    _G.ActionButton_GetPagedID = function(button)
+        local btn = button or this
+        if btn and btn.cleanBarsActionID then
+            return btn.cleanBarsActionID
+        end
+        return origGetPagedID(button)
+    end
+end
