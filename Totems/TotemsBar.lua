@@ -153,7 +153,9 @@ function TotemBar:LoadButtons()
         tinsert(buttons, self:GetRecallButton())
     end
 
-    self.header:Execute([[ control:ChildUpdate('action', nil) ]])
+    if self.header.Execute then
+        self.header:Execute([[ control:ChildUpdate('action', nil) ]])
+    end
 end
 
 function TotemBar:IsCallKnown()

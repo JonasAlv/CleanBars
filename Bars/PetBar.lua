@@ -67,7 +67,8 @@ function PetButton:OnEnter()
 end
 
 hooksecurefunc('PetActionButton_SetHotkeys', function(self)
-    if self.UpdateHotkey then
+    self = self or this
+    if self and self.UpdateHotkey then
         self:UpdateHotkey()
     end
 end)

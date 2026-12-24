@@ -493,7 +493,7 @@ function ActionBar:LoadStateController()
 end
 
 function ActionBar:RefreshActions()
-    if InCombatLockdown() then return end
+    if InCombatLockdown() or not self.header.Execute then return end
     local state = self.header:GetAttribute('state-page')
     if state then
         self.header:Execute(format([[ control:ChildUpdate('action', '%s') ]], state))
