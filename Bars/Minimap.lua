@@ -34,11 +34,11 @@ function MinimapButton:Load()
 	CleanBarsMinimapBorder:SetPoint('TOPLEFT', 0, 0)
 	self:SetHighlightTexture('Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight')
 
-	self:SetScript('OnEnter', self.OnEnter)
-	self:SetScript('OnLeave', self.OnLeave)
-	self:SetScript('OnClick', self.OnClick)
-	self:SetScript('OnDragStart', self.OnDragStart)
-	self:SetScript('OnDragStop', self.OnDragStop)
+	self:SetScript('OnEnter', function(s) MinimapButton.OnEnter(s or this) end)
+	self:SetScript('OnLeave', function(s) MinimapButton.OnLeave(s or this) end)
+	self:SetScript('OnClick', function(s, b) MinimapButton.OnClick(s or this, b or arg1) end)
+	self:SetScript('OnDragStart', function(s) MinimapButton.OnDragStart(s or this) end)
+	self:SetScript('OnDragStop', function(s) MinimapButton.OnDragStop(s or this) end)
 end
 
 function MinimapButton:OnClick(button)
@@ -88,7 +88,7 @@ end
 function MinimapButton:OnDragStart()
 	self.dragging = true
 	self:LockHighlight()
-	self:SetScript('OnUpdate', self.OnUpdate)
+	self:SetScript('OnUpdate', function(s) MinimapButton.OnUpdate(s or this) end)
 	GameTooltip:Hide()
 end
 
