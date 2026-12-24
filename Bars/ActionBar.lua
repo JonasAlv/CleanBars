@@ -144,13 +144,15 @@ function ActionButton:OnEnter()
 end
 
 hooksecurefunc('ActionButton_UpdateHotkeys', function(self, buttonType)
-    if self.UpdateHotkey and self:GetAttribute('action--base') then
-        self:UpdateHotkey(buttonType)
+    self = self or this
+    if self and self.UpdateHotkey and self:GetAttribute('action--base') then
+        self:UpdateHotkey(buttonType or arg1)
     end
 end)
 
 hooksecurefunc('ActionButton_Update', function(self)
-    if self.UpdateGrid then
+    self = self or this
+    if self and self.UpdateGrid then
         self:UpdateGrid()
     end
 end)
