@@ -201,7 +201,7 @@ function CleanBars:Load()
         end
     end
     
-    if not InCombatLockdown() then
+    if not InCombatLockdown() and not ns.isVanilla then
         SetCVar("alwaysShowActionBars", self:ShowGrid() and 1 or 0)
     end
 
@@ -693,7 +693,9 @@ function CleanBars:ToggleGrid() self:SetShowGrid(not self:ShowGrid()) end
 function CleanBars:SetShowGrid(enable)
     self.db.profile.ab.showgrid = enable or false
     if not InCombatLockdown() then
-        SetCVar("alwaysShowActionBars", self.db.profile.ab.showgrid and 1 or 0)
+        if not ns.isVanilla then
+            SetCVar("alwaysShowActionBars", self.db.profile.ab.showgrid and 1 or 0)
+        end
         local gridVal = self.db.profile.ab.showgrid and 1 or 0
         for _, b in pairs(self.ActionButton.active) do
             if b.SetAttribute then

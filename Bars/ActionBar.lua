@@ -90,11 +90,14 @@ function ActionButton:Create(id)
             b:SetAttribute('useparent-unit', true)
             b:ClearAllPoints()
         elseif ns.isVanilla then
+            if id and b:GetID() == 0 then
+                b:SetID(id)
+            end
             b:ClearAllPoints()
         end
 
         b:EnableMouseWheel(true)
-        b:SetScript('OnEnter', self.OnEnter)
+        b:SetScript('OnEnter', function(s) ActionButton.OnEnter(s or this) end)
         b:Skin()
     end
     return b
