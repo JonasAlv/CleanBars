@@ -157,7 +157,7 @@ end
 
 hooksecurefunc('ActionButton_UpdateHotkeys', function(self, buttonType)
     self = self or this
-    if self and self.UpdateHotkey and self:GetAttribute('action--base') then
+    if self and self.UpdateHotkey and (self.cleanBarsActionID or (self.GetAttribute and self:GetAttribute('action--base'))) then
         self:UpdateHotkey(buttonType or arg1)
     end
 end)
@@ -170,7 +170,7 @@ hooksecurefunc('ActionButton_Update', function(self)
 end)
 
 function ActionButton:UpdateGrid()
-    local isNativeGrid = (self:GetAttribute('showgrid') or 0) > 0
+    local isNativeGrid = ((self.showgrid or 0) > 0) or ((self.GetAttribute and self:GetAttribute('showgrid') or 0) > 0)
     local isConfigGrid = CleanBars:ShowGrid()
     
     local show = isNativeGrid or isConfigGrid
@@ -185,7 +185,7 @@ function ActionButton:UpdateGrid()
             self:Show()
         end
     else
-        local action = self:GetAttribute('action') or self:GetAttribute('action--base')
+        local action = self.cleanBarsActionID or (self.GetAttribute and (self:GetAttribute('action') or self:GetAttribute('action--base')))
         if not action or not HasAction(action) then
             if not InCombatLockdown() then
                 self:Hide()
@@ -355,6 +355,12 @@ function ActionBar:UpdateVanillaPage()
         local prev = this
         this = b
         ActionButton_Update(b)
+        if b.UpdateHotkey then
+            b:UpdateHotkey(b.buttonType)
+        end
+        if b.UpdateGrid then
+            b:UpdateGrid()
+        end
         this = prev
     end
 end
