@@ -17,8 +17,9 @@ local function CombatBlock(self, revertFunc)
 end
 
 local lock = Options:NewButton(L.EnterConfigMode, 136, 22)
-lock:SetScript('OnClick', function(self)
-    if CombatBlock(self) then return end
+lock:SetScript('OnClick', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or lock
+    if CombatBlock(selfBtn) then return end
     CleanBars:ToggleLockedFrames()
     if InterfaceOptionsFrame then
         HideUIPanel(InterfaceOptionsFrame)
@@ -27,8 +28,9 @@ end)
 lock:SetPoint('TOPLEFT', 12, -72)
 
 local bind = Options:NewButton(L.EnterBindingMode, 136, 22)
-bind:SetScript('OnClick', function(self)
-    if CombatBlock(self) then return end
+bind:SetScript('OnClick', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or bind
+    if CombatBlock(selfBtn) then return end
     CleanBars:ToggleBindingMode()
     if InterfaceOptionsFrame then
         HideUIPanel(InterfaceOptionsFrame)
@@ -37,87 +39,103 @@ end)
 bind:SetPoint('LEFT', lock, 'RIGHT', 4, 0)
 
 local stickyBars = Options:NewCheckButton('StickyBars', L.StickyBars)
-stickyBars:SetScript('OnShow', function(self)
-    self:SetChecked(CleanBars:Sticky())
+stickyBars:SetScript('OnShow', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or stickyBars
+    selfBtn:SetChecked(CleanBars:Sticky())
 end)
-stickyBars:SetScript('OnClick', function(self)
-    if CombatBlock(self, function() return CleanBars:Sticky() end) then return end
-    CleanBars:SetSticky(self:GetChecked() and true or false)
+stickyBars:SetScript('OnClick', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or stickyBars
+    if CombatBlock(selfBtn, function() return CleanBars:Sticky() end) then return end
+    CleanBars:SetSticky(selfBtn:GetChecked() and true or false)
 end)
 stickyBars:SetPoint('TOPLEFT', lock, 'BOTTOMLEFT', 0, -24)
 
 local linkedOpacity = Options:NewSmallCheckButton('LinkedOpacity', L.LinkedOpacity)
-linkedOpacity:SetScript('OnShow', function(self)
-    self:SetChecked(CleanBars:IsLinkedOpacityEnabled())
+linkedOpacity:SetScript('OnShow', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or linkedOpacity
+    selfBtn:SetChecked(CleanBars:IsLinkedOpacityEnabled())
 end)
-linkedOpacity:SetScript('OnClick', function(self)
-    if CombatBlock(self, function() return CleanBars:IsLinkedOpacityEnabled() end) then return end
-    CleanBars:SetLinkedOpacity(self:GetChecked() and true or false)
+linkedOpacity:SetScript('OnClick', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or linkedOpacity
+    if CombatBlock(selfBtn, function() return CleanBars:IsLinkedOpacityEnabled() end) then return end
+    CleanBars:SetLinkedOpacity(selfBtn:GetChecked() and true or false)
 end)
 linkedOpacity:SetPoint('TOP', stickyBars, 'BOTTOM', 8, -2)
 
 local showMinimapButton = Options:NewCheckButton('ShowMinimapButton', L.ShowMinimapButton)
-showMinimapButton:SetScript('OnShow', function(self)
-    self:SetChecked(CleanBars:ShowingMinimap())
+showMinimapButton:SetScript('OnShow', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or showMinimapButton
+    selfBtn:SetChecked(CleanBars:ShowingMinimap())
 end)
-showMinimapButton:SetScript('OnClick', function(self)
-    if CombatBlock(self, function() return CleanBars:ShowingMinimap() end) then return end
-    CleanBars:SetShowMinimap(self:GetChecked() and true or false)
+showMinimapButton:SetScript('OnClick', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or showMinimapButton
+    if CombatBlock(selfBtn, function() return CleanBars:ShowingMinimap() end) then return end
+    CleanBars:SetShowMinimap(selfBtn:GetChecked() and true or false)
 end)
 showMinimapButton:SetPoint('TOP', linkedOpacity, 'BOTTOM', -8, -10)
 
 local lockButtons = Options:NewCheckButton('LockActionButtons', L.LockActionButtons)
-lockButtons:SetScript('OnShow', function(self)
-    self:SetChecked(LOCK_ACTIONBAR == '1')
+lockButtons:SetScript('OnShow', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or lockButtons
+    selfBtn:SetChecked(LOCK_ACTIONBAR == '1')
 end)
-lockButtons:SetScript('OnClick', function(self, ...)
-    if CombatBlock(self, function() return LOCK_ACTIONBAR == '1' end) then return end
+lockButtons:SetScript('OnClick', function(selfBtn, ...)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or lockButtons
+    if CombatBlock(selfBtn, function() return LOCK_ACTIONBAR == '1' end) then return end
     local btn = _G['InterfaceOptionsActionBarsPanelLockActionBars']
     if btn then
         btn:Click(...)
     else
-        LOCK_ACTIONBAR = self:GetChecked() and '1' or '0'
+        LOCK_ACTIONBAR = selfBtn:GetChecked() and '1' or '0'
     end
 end)
 lockButtons:SetPoint('TOP', showMinimapButton, 'BOTTOM', 0, -10)
 
 local showEmpty = Options:NewCheckButton('ShowEmptyButtons', L.ShowEmptyButtons)
-showEmpty:SetScript('OnShow', function(self)
-    self:SetChecked(CleanBars:ShowGrid())
+showEmpty:SetScript('OnShow', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or showEmpty
+    selfBtn:SetChecked(CleanBars:ShowGrid())
 end)
-showEmpty:SetScript('OnClick', function(self)
-    if CombatBlock(self, function() return CleanBars:ShowGrid() end) then return end
-    CleanBars:SetShowGrid(self:GetChecked() and true or false)
+showEmpty:SetScript('OnClick', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or showEmpty
+    if CombatBlock(selfBtn, function() return CleanBars:ShowGrid() end) then return end
+    CleanBars:SetShowGrid(selfBtn:GetChecked() and true or false)
 end)
 showEmpty:SetPoint('TOP', lockButtons, 'BOTTOM', 0, -10)
 
 local showBindings = Options:NewCheckButton('ShowBindingText', L.ShowBindingText)
-showBindings:SetScript('OnShow', function(self)
-    self:SetChecked(CleanBars:ShowBindingText())
+showBindings:SetScript('OnShow', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or showBindings
+    selfBtn:SetChecked(CleanBars:ShowBindingText())
 end)
-showBindings:SetScript('OnClick', function(self)
-    if CombatBlock(self, function() return CleanBars:ShowBindingText() end) then return end
-    CleanBars:SetShowBindingText(self:GetChecked() and true or false)
+showBindings:SetScript('OnClick', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or showBindings
+    if CombatBlock(selfBtn, function() return CleanBars:ShowBindingText() end) then return end
+    CleanBars:SetShowBindingText(selfBtn:GetChecked() and true or false)
 end)
 showBindings:SetPoint('TOP', showEmpty, 'BOTTOM', 0, -10)
 
 local showMacros = Options:NewCheckButton('ShowMacroText', L.ShowMacroText)
-showMacros:SetScript('OnShow', function(self)
-    self:SetChecked(CleanBars:ShowMacroText())
+showMacros:SetScript('OnShow', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or showMacros
+    selfBtn:SetChecked(CleanBars:ShowMacroText())
 end)
-showMacros:SetScript('OnClick', function(self)
-    if CombatBlock(self, function() return CleanBars:ShowMacroText() end) then return end
-    CleanBars:SetShowMacroText(self:GetChecked() and true or false)
+showMacros:SetScript('OnClick', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or showMacros
+    if CombatBlock(selfBtn, function() return CleanBars:ShowMacroText() end) then return end
+    CleanBars:SetShowMacroText(selfBtn:GetChecked() and true or false)
 end)
 showMacros:SetPoint('TOP', showBindings, 'BOTTOM', 0, -10)
 
 local showTooltips = Options:NewCheckButton('ShowTooltips', L.ShowTooltips)
-showTooltips:SetScript('OnShow', function(self)
-    self:SetChecked(CleanBars:ShowTooltips())
+showTooltips:SetScript('OnShow', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or showTooltips
+    selfBtn:SetChecked(CleanBars:ShowTooltips())
 end)
-showTooltips:SetScript('OnClick', function(self)
-    if CombatBlock(self, function() return CleanBars:ShowTooltips() end) then return end
-    CleanBars:SetShowTooltips(self:GetChecked() and true or false)
+showTooltips:SetScript('OnClick', function(selfBtn)
+    selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or showTooltips
+    if CombatBlock(selfBtn, function() return CleanBars:ShowTooltips() end) then return end
+    CleanBars:SetShowTooltips(selfBtn:GetChecked() and true or false)
 end)
 showTooltips:SetPoint('TOP', showMacros, 'BOTTOM', 0, -10)
 
@@ -227,17 +245,19 @@ do
         return dd
     end
 
-    local quickMove = AddClickActionSelector(Options, 'QuickMoveKey', L.QuickMoveKey, 'PICKUPACTION')
-    quickMove:ClearAllPoints()
-    quickMove:SetPoint('TOPLEFT', stickyBars, 'TOPRIGHT', 160, -6)
+    if not ns.isVanilla then
+        local quickMove = AddClickActionSelector(Options, 'QuickMoveKey', L.QuickMoveKey, 'PICKUPACTION')
+        quickMove:ClearAllPoints()
+        quickMove:SetPoint('TOPLEFT', stickyBars, 'TOPRIGHT', 160, -6)
 
-    local rightClickUnit = AddRightClickTargetSelector(Options)
-    rightClickUnit:ClearAllPoints()
-    rightClickUnit:SetPoint('TOPLEFT', quickMove, 'BOTTOMLEFT', 0, -32)
+        local rightClickUnit = AddRightClickTargetSelector(Options)
+        rightClickUnit:ClearAllPoints()
+        rightClickUnit:SetPoint('TOPLEFT', quickMove, 'BOTTOMLEFT', 0, -32)
 
-    local possess = AddPossessBarSelector(Options)
-    possess:ClearAllPoints()
-    possess:SetPoint('TOPLEFT', rightClickUnit, 'BOTTOMLEFT', 0, -32)
+        local possess = AddPossessBarSelector(Options)
+        possess:ClearAllPoints()
+        possess:SetPoint('TOPLEFT', rightClickUnit, 'BOTTOMLEFT', 0, -32)
+    end
 end
 
 do

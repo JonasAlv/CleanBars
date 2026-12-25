@@ -119,16 +119,18 @@ do
 
     local name = panel:GetName()
 
-    panel:SetScript('OnShow', function(self)
-        self:UpdateList()
-        self:Highlight()
+    panel:SetScript('OnShow', function(selfPanel)
+        selfPanel = (type(selfPanel) == 'table' and selfPanel) or this or panel
+        selfPanel:UpdateList()
+        selfPanel:Highlight()
     end)
 
     local scroll = CreateFrame('ScrollFrame', name .. 'ScrollFrame', panel, 'FauxScrollFrameTemplate')
-    scroll:SetScript('OnVerticalScroll', function(self, arg1) 
-        FauxScrollFrame_OnVerticalScroll(self, arg1, height + offset, function() panel:UpdateList() panel:Highlight() end) 
+    scroll:SetScript('OnVerticalScroll', function(_, offsetArg)
+        local scrollOffset = (type(offsetArg) == 'number' and offsetArg) or arg1
+        FauxScrollFrame_OnVerticalScroll(scroll, scrollOffset, height + offset, function() panel:UpdateList() panel:Highlight() end)
     end)
-    scroll:SetScript('OnShow', function(self) panel.buttons[1]:SetWidth(width) end)
+    scroll:SetScript('OnShow', function() panel.buttons[1]:SetWidth(width) end)
     scroll:SetScript('OnHide', function() panel.buttons[1]:SetWidth(width + 20) end)
     scroll:SetPoint('TOPLEFT', 6, -70)
     scroll:SetPoint('BOTTOMRIGHT', -28, 34)
