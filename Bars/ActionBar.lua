@@ -33,6 +33,7 @@ function ActionButton:New(id)
     if b then
         if ns.isVanilla then
             b.cleanBarsActionID = id
+            b.vanillaBindingID = id
             b.action = id
             b:SetID(id)
         elseif not InCombatLockdown() and b.SetAttribute then
@@ -350,6 +351,7 @@ function ActionBar:UpdateVanillaPage()
     for i, b in pairs(self.buttons) do
         local slot = pageOffset * 12 + i
         b.cleanBarsActionID = slot
+        b.vanillaBindingID = i
         b.action = slot
         b:SetID(slot)
         local prev = this
