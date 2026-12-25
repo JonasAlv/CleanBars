@@ -135,23 +135,26 @@ do
     local function AddClickActionSelector(self, id, name, action)
         local dd = self:NewDropdown(id, name)
 
-        dd:SetScript('OnShow', function(self)
-            UIDropDownMenu_SetWidth(self, 110)
-            UIDropDownMenu_Initialize(self, self.Initialize)
-            UIDropDownMenu_SetSelectedValue(self, GetModifiedClick(action) or 'NONE')
+        dd:SetScript('OnShow', function(selfBox)
+            selfBox = (type(selfBox) == 'table' and selfBox) or this or dd
+            UIDropDownMenu_SetWidth(selfBox, 110)
+            UIDropDownMenu_Initialize(selfBox, selfBox.Initialize)
+            UIDropDownMenu_SetSelectedValue(selfBox, GetModifiedClick(action) or 'NONE')
         end)
 
-        local function Item_OnClick(self)
+        local function Item_OnClick(selfItem)
+            selfItem = (type(selfItem) == 'table' and selfItem) or this
+            if not selfItem then return end
             if InCombatLockdown() then
                 CleanBars:Print("Can't change settings in combat.")
                 return
             end
-            SetModifiedClick(action, self.value)
-            UIDropDownMenu_SetSelectedValue(dd, self.value)
+            SetModifiedClick(action, selfItem.value)
+            UIDropDownMenu_SetSelectedValue(dd, selfItem.value)
             SaveBindings(GetCurrentBindingSet())
         end
 
-        function dd:Initialize()
+        dd.Initialize = function()
             local selected = GetModifiedClick(action) or 'NONE'
             AddItem(ALT_KEY, 'ALT', Item_OnClick, 'ALT' == selected)
             AddItem(CTRL_KEY, 'CTRL', Item_OnClick, 'CTRL' == selected)
@@ -164,22 +167,25 @@ do
     local function AddRightClickTargetSelector(self)
         local dd = self:NewDropdown('RightClickUnit', L.RightClickUnit)
 
-        dd:SetScript('OnShow', function(self)
-            UIDropDownMenu_SetWidth(self, 110)
-            UIDropDownMenu_Initialize(self, self.Initialize)
-            UIDropDownMenu_SetSelectedValue(self, CleanBars:GetRightClickUnit() or 'NONE')
+        dd:SetScript('OnShow', function(selfBox)
+            selfBox = (type(selfBox) == 'table' and selfBox) or this or dd
+            UIDropDownMenu_SetWidth(selfBox, 110)
+            UIDropDownMenu_Initialize(selfBox, selfBox.Initialize)
+            UIDropDownMenu_SetSelectedValue(selfBox, CleanBars:GetRightClickUnit() or 'NONE')
         end)
 
-        local function Item_OnClick(self)
+        local function Item_OnClick(selfItem)
+            selfItem = (type(selfItem) == 'table' and selfItem) or this
+            if not selfItem then return end
             if InCombatLockdown() then
                 CleanBars:Print("Can't change settings in combat.")
                 return
             end
-            CleanBars:SetRightClickUnit(self.value ~= 'NONE' and self.value or nil)
-            UIDropDownMenu_SetSelectedValue(dd, self.value)
+            CleanBars:SetRightClickUnit(selfItem.value ~= 'NONE' and selfItem.value or nil)
+            UIDropDownMenu_SetSelectedValue(dd, selfItem.value)
         end
 
-        function dd:Initialize()
+        dd.Initialize = function()
             local selected = CleanBars:GetRightClickUnit() or 'NONE'
             AddItem(L.RCUPlayer, 'player', Item_OnClick, 'player' == selected)
             AddItem(L.RCUFocus, 'focus', Item_OnClick, 'focus' == selected)
@@ -192,23 +198,26 @@ do
     local function AddPossessBarSelector(self)
         local dd = self:NewDropdown('PossessBar', L.PossessBar)
 
-        dd:SetScript('OnShow', function(self)
-            UIDropDownMenu_SetWidth(self, 110)
-            UIDropDownMenu_Initialize(self, self.Initialize)
+        dd:SetScript('OnShow', function(selfBox)
+            selfBox = (type(selfBox) == 'table' and selfBox) or this or dd
+            UIDropDownMenu_SetWidth(selfBox, 110)
+            UIDropDownMenu_Initialize(selfBox, selfBox.Initialize)
             local possessBar = CleanBars:GetPossessBar()
-            UIDropDownMenu_SetSelectedValue(self, possessBar and possessBar.id or 1)
+            UIDropDownMenu_SetSelectedValue(selfBox, possessBar and possessBar.id or 1)
         end)
 
-        local function Item_OnClick(self)
+        local function Item_OnClick(selfItem)
+            selfItem = (type(selfItem) == 'table' and selfItem) or this
+            if not selfItem then return end
             if InCombatLockdown() then
                 CleanBars:Print("Can't change settings in combat.")
                 return
             end
-            CleanBars:SetPossessBar(self.value)
-            UIDropDownMenu_SetSelectedValue(dd, self.value)
+            CleanBars:SetPossessBar(selfItem.value)
+            UIDropDownMenu_SetSelectedValue(dd, selfItem.value)
         end
 
-        function dd:Initialize()
+        dd.Initialize = function()
             local possessBar = CleanBars:GetPossessBar()
             local selected = possessBar and possessBar.id or 1
             for i = 1, CleanBars:NumBars() do

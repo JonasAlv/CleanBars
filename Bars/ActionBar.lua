@@ -634,22 +634,25 @@ do
             UIDropDownMenu_AddButton(info)
         end
 
-        f:SetScript('OnShow', function(self)
-            UIDropDownMenu_SetWidth(self, 110)
-            UIDropDownMenu_Initialize(self, self.Initialize)
-            local selected = self:GetParent().owner:GetPage(condition) or -1
-            UIDropDownMenu_SetSelectedValue(self, selected)
+        f:SetScript('OnShow', function(selfBox)
+            selfBox = (type(selfBox) == 'table' and selfBox) or this or f
+            UIDropDownMenu_SetWidth(selfBox, 110)
+            UIDropDownMenu_Initialize(selfBox, selfBox.Initialize)
+            local selected = selfBox:GetParent().owner:GetPage(condition) or -1
+            UIDropDownMenu_SetSelectedValue(selfBox, selected)
             
             if selected == -1 then
-                UIDropDownMenu_SetText(self, DISABLE)
+                UIDropDownMenu_SetText(selfBox, DISABLE)
             else
-                local page = (self:GetParent().owner.id + selected - 1) % CleanBars:NumBars() + 1
-                UIDropDownMenu_SetText(self, format(L.Bar, page))
+                local page = (selfBox:GetParent().owner.id + selected - 1) % CleanBars:NumBars() + 1
+                UIDropDownMenu_SetText(selfBox, format(L.Bar, page))
             end
         end)
 
-        local function Item_OnClick(selfItem, itemText)
-            if InCombatLockdown() then return end
+        local function Item_OnClick(a, b)
+            local selfItem = (type(a) == 'table' and a) or this
+            local itemText = (type(a) == 'string' and a) or b
+            if InCombatLockdown() or not selfItem then return end
             local owner = f:GetParent().owner
             owner:SetPage(condition, selfItem.value ~= -1 and selfItem.value or nil)
             UIDropDownMenu_SetSelectedValue(f, selfItem.value)
@@ -657,8 +660,8 @@ do
             CloseDropDownMenus()
         end
 
-        function f:Initialize()
-            local owner = self:GetParent().owner
+        f.Initialize = function()
+            local owner = f:GetParent().owner
             local selected = owner:GetPage(condition) or -1
             
             AddItem(DISABLE, -1, Item_OnClick, selected == -1)
@@ -739,25 +742,37 @@ do
         editBox:SetWidth(148) editBox:SetHeight(20)
         editBox:SetPoint('TOPLEFT', 12, -10)
         editBox:SetAutoFocus(false)
-        editBox:SetScript('OnShow', function(self)
-            self:SetText(self:GetParent().owner:GetShowStates() or '')
+        editBox:SetScript('OnShow', function(selfBox)
+            selfBox = (type(selfBox) == 'table' and selfBox) or this or editBox
+            selfBox:SetText(selfBox:GetParent().owner:GetShowStates() or '')
         end)
-        editBox:SetScript('OnEnterPressed', function(self)
-            local text = self:GetText()
-            self:GetParent().owner:SetShowStates(text ~= '' and text or nil)
-            self:ClearFocus()
+        editBox:SetScript('OnEnterPressed', function(selfBox)
+            selfBox = (type(selfBox) == 'table' and selfBox) or this or editBox
+            local text = selfBox:GetText()
+            selfBox:GetParent().owner:SetShowStates(text ~= '' and text or nil)
+            selfBox:ClearFocus()
         end)
-        editBox:SetScript('OnEscapePressed', function(self) self:ClearFocus() end)
-        editBox:SetScript('OnEditFocusLost', function(self) self:HighlightText(0, 0) end)
-        editBox:SetScript('OnEditFocusGained', function(self) self:HighlightText() end)
+        editBox:SetScript('OnEscapePressed', function(selfBox)
+            selfBox = (type(selfBox) == 'table' and selfBox) or this or editBox
+            selfBox:ClearFocus()
+        end)
+        editBox:SetScript('OnEditFocusLost', function(selfBox)
+            selfBox = (type(selfBox) == 'table' and selfBox) or this or editBox
+            selfBox:HighlightText(0, 0)
+        end)
+        editBox:SetScript('OnEditFocusGained', function(selfBox)
+            selfBox = (type(selfBox) == 'table' and selfBox) or this or editBox
+            selfBox:HighlightText()
+        end)
 
         local set = CreateFrame('Button', p:GetName() .. 'Set', p, 'UIPanelButtonTemplate')
         set:SetWidth(30) set:SetHeight(20)
         set:SetText(L.Set)
-        set:SetScript('OnClick', function(self)
+        set:SetScript('OnClick', function(selfBtn)
+            selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or set
             local text = editBox:GetText()
-            self:GetParent().owner:SetShowStates(text ~= '' and text or nil)
-            editBox:SetText(self:GetParent().owner:GetShowStates() or '')
+            selfBtn:GetParent().owner:SetShowStates(text ~= '' and text or nil)
+            editBox:SetText(selfBtn:GetParent().owner:GetShowStates() or '')
             editBox:ClearFocus()
         end)
         set:SetPoint('BOTTOMRIGHT', -8, 2)
