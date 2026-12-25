@@ -104,6 +104,16 @@ if _G.UIDropDownMenu_SetWidth then
     end
 end
 
+if _G.UIDropDownMenu_SetText then
+    local origSetText = _G.UIDropDownMenu_SetText
+    _G.UIDropDownMenu_SetText = function(a, b, ...)
+        if type(a) == 'table' and type(b) == 'string' then
+            return origSetText(b, a, ...)
+        end
+        return origSetText(a, b, ...)
+    end
+end
+
 if _G.ActionButton_GetPagedID then
     local origGetPagedID = _G.ActionButton_GetPagedID
     _G.ActionButton_GetPagedID = function(button)
