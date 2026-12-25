@@ -785,10 +785,12 @@ do
 
         AddLayout(menu)
         AddStancePanel(menu)
-        AddPaging(menu)
-        AddModifier(menu)
-        AddTargeting(menu)
-        AddShowState(menu)
+        if not ns.isVanilla then
+            AddPaging(menu)
+            AddModifier(menu)
+            AddTargeting(menu)
+            AddShowState(menu)
+        end
         AddAdvancedLayout(menu)
 
         self.menu = menu
