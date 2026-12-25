@@ -111,6 +111,10 @@ if _G.ActionButton_GetPagedID then
         if btn and btn.cleanBarsActionID then
             return btn.cleanBarsActionID
         end
+        if not btn or not btn:GetParent() then
+            local fallbackID = btn and btn.GetID and btn:GetID() or 1
+            return fallbackID > 0 and fallbackID or 1
+        end
         local id = origGetPagedID(btn)
         if not id or id < 1 then
             return 1
