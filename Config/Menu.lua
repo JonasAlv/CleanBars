@@ -34,15 +34,17 @@ function Menu:New(name)
     f:SetScript('OnMouseDown', self.StartMoving)
     f:SetScript('OnMouseUp', self.StopMovingOrSizing)
     
-    f:SetScript('OnShow', function(self)
-        if CleanBars.activeMenu and CleanBars.activeMenu ~= self then
+    f:SetScript('OnShow', function(selfFrame)
+        selfFrame = selfFrame or this
+        if CleanBars.activeMenu and CleanBars.activeMenu ~= selfFrame then
             CleanBars.activeMenu:Hide()
         end
-        CleanBars.activeMenu = self
+        CleanBars.activeMenu = selfFrame
     end)
     
-    f:SetScript('OnHide', function(self)
-        if CleanBars.activeMenu == self then
+    f:SetScript('OnHide', function(selfFrame)
+        selfFrame = selfFrame or this
+        if CleanBars.activeMenu == selfFrame then
             CleanBars.activeMenu = nil
         end
     end)
@@ -162,10 +164,12 @@ do
     end
 
     function Menu:NewPanelSelector()
-        local f = CreateFrame('Frame', self:GetName() .. 'PanelSelector', self, 'UIDropDownMenuTemplate')
+        local menu = self
+        local f = CreateFrame('Frame', menu:GetName() .. 'PanelSelector', menu, 'UIDropDownMenuTemplate')
         _G[f:GetName() .. 'Text']:SetJustifyH('LEFT')
 
         local function Dropdown_OnShow(selfBox)
+            selfBox = (type(selfBox) == 'table' and selfBox) or this or f
             UIDropDownMenu_SetWidth(selfBox, 120)
             UIDropDownMenu_Initialize(selfBox, selfBox.Initialize)
             local selected = selfBox:GetParent():GetSelectedPanel()
@@ -175,14 +179,16 @@ do
 
         f:SetScript('OnShow', Dropdown_OnShow)
 
-        local function Item_OnClick(item, name)
-            self:ShowPanel(name)
-            UIDropDownMenu_SetSelectedValue(f, item.value)
+        local function Item_OnClick(a, b)
+            local item = (type(a) == 'table' and a) or this
+            local name = (type(a) == 'string' and a) or b
+            menu:ShowPanel(name)
+            UIDropDownMenu_SetSelectedValue(f, item and item.value)
             UIDropDownMenu_SetText(f, name)
         end
 
-        function f:Initialize()
-            local parent = self:GetParent()
+        f.Initialize = function()
+            local parent = f:GetParent()
             local selected = parent:GetSelectedPanel()
             for i, panel in ipairs(parent.panels) do
                 AddItem(panel.name, i, Item_OnClick, i == selected)
@@ -317,12 +323,14 @@ do
         f.UpdateText = UpdateText
 
         f:SetScript('OnShow', function(selfFrame)
+            selfFrame = (type(selfFrame) == 'table' and selfFrame) or this or f
             selfFrame.showing = true
             if selfFrame.OnShow then selfFrame:OnShow() end
             selfFrame.showing = nil
         end)
         
         input:SetScript('OnEnter', function(selfBox)
+            selfBox = (type(selfBox) == 'table' and selfBox) or this or input
             GameTooltip:SetOwner(selfBox, 'ANCHOR_RIGHT')
             GameTooltip:SetText("Press Enter to save value", 1, 1, 1)
             GameTooltip:Show()
@@ -330,6 +338,7 @@ do
         input:SetScript('OnLeave', function() GameTooltip:Hide() end)
 
         local function SaveValue(selfBox)
+            selfBox = (type(selfBox) == 'table' and selfBox) or this or input
             local parent = selfBox:GetParent()
             if parent.showing then return end
             
@@ -348,6 +357,7 @@ do
 
         input:SetScript('OnEnterPressed', SaveValue)
         input:SetScript('OnEscapePressed', function(selfBox) 
+            selfBox = (type(selfBox) == 'table' and selfBox) or this or input
             local parent = selfBox:GetParent()
             if parent.OnShow then parent:OnShow() end
             selfBox:ClearFocus() 
@@ -475,23 +485,27 @@ do
     function Panel:NewLeftToRightCheckbox()
         local b = self:NewCheckButton('LeftToRight', L.LeftToRight)
         
-        b:SetScript('OnShow', function(self)
-            self:SetChecked(self:GetParent().owner:GetLeftToRight())
+        b:SetScript('OnShow', function(selfBtn)
+            selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or b
+            selfBtn:SetChecked(selfBtn:GetParent().owner:GetLeftToRight())
         end)
-        b:SetScript('OnClick', function(self)
-            self:GetParent().owner:SetLeftToRight(self:GetChecked() and true or false)
+        b:SetScript('OnClick', function(selfBtn)
+            selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or b
+            selfBtn:GetParent().owner:SetLeftToRight(selfBtn:GetChecked() and true or false)
         end)
     end
     
     function Panel:NewTopToBottomCheckbox()         
         local b = self:NewCheckButton('TopToBottom', L.TopToBottom)
         
-        b:SetScript('OnShow', function(self)
-            self:SetChecked(self:GetParent().owner:GetTopToBottom())
+        b:SetScript('OnShow', function(selfBtn)
+            selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or b
+            selfBtn:SetChecked(selfBtn:GetParent().owner:GetTopToBottom())
         end)
         
-        b:SetScript('OnClick', function(self)
-            self:GetParent().owner:SetTopToBottom(self:GetChecked() and true or false)
+        b:SetScript('OnClick', function(selfBtn)
+            selfBtn = (type(selfBtn) == 'table' and selfBtn) or this or b
+            selfBtn:GetParent().owner:SetTopToBottom(selfBtn:GetChecked() and true or false)
         end)
     end
 end
