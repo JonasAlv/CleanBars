@@ -1,7 +1,7 @@
 # CleanBars
 
 CleanBars is a simple World of Warcraft action bar addon that cleans, organizes, and enhances the default action bars.
-
+It works for WOTLK(3.3.5) and compatible with vanilla+[ClassicAPI mod](https://github.com/brues-code/ClassicAPI) mod(1.12)
 ## Features
 
 - Core action bar support
